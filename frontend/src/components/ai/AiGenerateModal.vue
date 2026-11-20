@@ -35,8 +35,7 @@ function handleClose() {
   <BaseModal :show="show" title="Generate Board with AI" max-width="max-w-md" @close="handleClose">
     <div class="space-y-4">
       <p class="text-xs font-light leading-relaxed text-slate-500">
-        Describe the project you want to manage, and AI will create a board with columns and tasks
-        for you.
+        請描述一段你目前的專案內容，AI 將會為你生成專屬的看板
       </p>
 
       <div class="space-y-1">
@@ -44,7 +43,7 @@ function handleClose() {
           v-model="prompt"
           :maxlength="MAX_LENGTH"
           rows="4"
-          placeholder="e.g. Build an e-commerce website with Vue and NestJS..."
+          placeholder="例如：我要一個音樂製作流程的專案，要在下週五前完成專案提案.... "
           class="block w-full px-3 py-2 bg-white text-gray-800 text-sm rounded-sm border border-black/8 transition-colors placeholder:text-gray-600 focus:outline-none focus:border-black/20 resize-none"
         />
         <div class="flex justify-between text-xs font-light leading-relaxed text-slate-500">
