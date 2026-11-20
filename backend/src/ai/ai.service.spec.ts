@@ -1,9 +1,10 @@
+import { BadRequestException, HttpException, HttpStatus } from '@nestjs/common';
 import {
-  BadRequestException,
-  HttpException,
-  HttpStatus,
-} from '@nestjs/common';
-import { AiService, parseDueDate } from './ai.service';
+  AiService,
+  resolveDueDate,
+  todayDateString,
+  toUtcDateOnly,
+} from './ai.service';
 
 jest.mock(
   '@/generated/prisma/client',
@@ -38,21 +39,57 @@ jest.mock('@google/genai', () => {
   };
 });
 
-describe('parseDueDate', () => {
-  it('undefined 回傳 null', () => {
-    expect(parseDueDate(undefined)).toBeNull();
+describe('toUtcDateOnly', () => {
+  it('合法日期轉成 UTC 午夜', () => {
+    expect(toUtcDateOnly('2026-11-15')).toEqual(new Date('2026-11-15'));
   });
 
-  it('空字串回傳 null', () => {
-    expect(parseDueDate('')).toBeNull();
+  it('格式不是 YYYY-MM-DD 時回傳 null', () => {
+    expect(toUtcDateOnly('2026/11/15')).toBeNull();
+    expect(toUtcDateOnly('2026-11-15T00:00:00Z')).toBeNull();
   });
 
-  it('合法日期字串轉成 Date', () => {
-    expect(parseDueDate('2026-11-15')).toEqual(new Date('2026-11-15'));
+  it('不存在的日期回傳 null', () => {
+    expect(toUtcDateOnly('2026-02-30')).toBeNull();
+    expect(toUtcDateOnly('2026-13-01')).toBeNull();
+  });
+});
+
+describe('todayDateString', () => {
+  it('以 Asia/Taipei 判斷日期', () => {
+    expect(todayDateString(new Date('2026-11-18T16:30:00Z'))).toBe(
+      '2026-11-19',
+    );
+    expect(todayDateString(new Date('2026-11-18T15:59:59Z'))).toBe(
+      '2026-11-18',
+    );
+  });
+});
+
+describe('resolveDueDate', () => {
+  const today = '2026-11-19';
+
+  it('沒有日期時回傳 null', () => {
+    expect(resolveDueDate(undefined, today)).toBeNull();
+    expect(resolveDueDate(null, today)).toBeNull();
+    expect(resolveDueDate('', today)).toBeNull();
   });
 
-  it('非法日期字串回傳 null', () => {
-    expect(parseDueDate('not-a-date')).toBeNull();
+  it('日期已經過去時改成今天', () => {
+    expect(resolveDueDate('2026-11-15', today)).toEqual(new Date('2026-11-19'));
+  });
+
+  it('日期是今天時保留', () => {
+    expect(resolveDueDate('2026-11-19', today)).toEqual(new Date('2026-11-19'));
+  });
+
+  it('未來日期保留', () => {
+    expect(resolveDueDate('2026-12-01', today)).toEqual(new Date('2026-12-01'));
+  });
+
+  it('非法日期改成今天', () => {
+    expect(resolveDueDate('not-a-date', today)).toEqual(new Date('2026-11-19'));
+    expect(resolveDueDate('2026-02-30', today)).toEqual(new Date('2026-11-19'));
   });
 });
 
@@ -112,7 +149,7 @@ describe('AiService', () => {
       },
     };
     prisma = {
-      $transaction: jest.fn(async (callback: (client: any) => unknown) =>
+      $transaction: jest.fn((callback: (client: any) => unknown) =>
         callback(tx),
       ),
     };
@@ -133,6 +170,10 @@ describe('AiService', () => {
       configService as never,
     );
     generateContent = (service as any).genai.models.generateContent;
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   describe('constructor', () => {
@@ -197,6 +238,8 @@ describe('AiService', () => {
     });
 
     it('成功時建立看板、欄位與任務並回傳完整看板', async () => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2026-11-10T04:00:00.000Z'));
       generateContent.mockResolvedValue(validGeminiResponse);
 
       await expect(
@@ -264,6 +307,38 @@ describe('AiService', () => {
         },
       });
       expect(redis.decrement).not.toHaveBeenCalled();
+    });
+
+    it('Gemini 回傳過去日期時改成今天', async () => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2026-11-19T04:00:00.000Z'));
+      generateContent.mockResolvedValue({
+        text: JSON.stringify({
+          boardName: 'Past Date',
+          columns: [
+            {
+              name: '待辦',
+              tasks: [
+                {
+                  title: '過期任務',
+                  priority: 'high',
+                  dueDate: '2026-11-15',
+                },
+              ],
+            },
+          ],
+        }),
+      });
+
+      await service.generateBoard({ prompt: '建立專案' }, 7);
+
+      expect(tx.task.createMany).toHaveBeenCalledWith({
+        data: [
+          expect.objectContaining({
+            dueDate: new Date('2026-11-19'),
+          }),
+        ],
+      });
     });
 
     it('欄位沒有任務時不呼叫 createMany', async () => {

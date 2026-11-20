@@ -17,6 +17,9 @@ const aiUsageKey = (userId: number) => `ai_usage:${userId}`;
 /** TTL = 24 小時 */
 const SECONDS_IN_A_DAY = 24 * 60 * 60;
 
+/** AI 生成日期的時區基準 */
+const APP_TIME_ZONE = 'Asia/Taipei';
+
 /**
  * Gemini 預期回傳的 JSON 結構（型別定義）
  * 對應 PRD §7.2 回應格式規格
@@ -27,7 +30,7 @@ interface GeminiColumn {
     title: string;
     description?: string;
     priority: 'low' | 'medium' | 'high';
-    dueDate?: string;
+    dueDate?: string | null;
   }[];
 }
 
@@ -90,13 +93,56 @@ const boardResponseSchema = {
 };
 
 /**
- * 將 Gemini 回傳的日期字串轉為 Date。
- * 沒有值或非法日期一律回傳 null（不寫入「今天」，也不讓 Invalid Date 炸掉交易）。
+ * 防止格式錯誤或不存在的日期（例如 AI 誤生成的無效日期）污染後續流程；
+ * 僅接受合法的 UTC `YYYY-MM-DD` 日期，否則回傳 null。
  */
-export function parseDueDate(value?: string): Date | null {
+export function toUtcDateOnly(value: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+
+  const valid =
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day;
+
+  return valid ? date : null;
+}
+
+export function todayDateString(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: APP_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+}
+
+/**
+ * Task 截止日：
+ * - 未提供日期時回傳 null，不自動補成今天，保留讓使用者自行決定的空間
+ * - 如果任務時間為無效日期或是小於當下日期，則一律改為今天
+ */
+export function resolveDueDate(
+  value: string | null | undefined,
+  today: string,
+): Date | null {
   if (!value) return null;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date;
+
+  const todayDate = toUtcDateOnly(today);
+  if (!todayDate) {
+    throw new Error(`Invalid today date: ${today}`);
+  }
+
+  const parsed = toUtcDateOnly(value);
+  if (!parsed || parsed.getTime() < todayDate.getTime()) {
+    return todayDate;
+  }
+  return parsed;
 }
 
 @Injectable()
@@ -152,13 +198,14 @@ export class AiService {
    * 呼叫 Gemini（結構化輸出），回傳解析後的看板結構。
    */
   private async callGemini(prompt: string): Promise<GeminiBoardSchema> {
-    const systemPrompt = `你是一個專案管理助手。使用者會描述一個專案，你需要為其生成看板結構。
+    const systemPrompt = `你是一位業界資深專業的 PM，客戶會描述一個專案需求，你需要依照他的需求依照你的專業為其生成詳細的看板結構。
 規則：
 - 最多 5 個欄位
 - 每個欄位最多 5 個任務
 - 使用繁體中文回應（若使用者用英文輸入則用英文）
 - 欄位名稱應反映工作流程狀態（例如：待辦、進行中、完成）
-- 若使用者有提到時程或截止日期，請為相關任務加上 dueDate（格式 YYYY-MM-DD）`;
+- 只有在使用者明確提到時程或截止日期時才填 dueDate（格式 YYYY-MM-DD）
+- 若使用者沒有提到任何日期，dueDate 必須為 null，不要自行推測或發明日期`;
 
     const response = await this.genai.models.generateContent({
       model: 'gemini-3.5-flash-lite',
@@ -186,6 +233,8 @@ export class AiService {
    * 任一 INSERT 失敗會整筆回滾。
    */
   private async persistBoard(parsedBoard: GeminiBoardSchema, userId: number) {
+    const today = todayDateString();
+
     return this.prisma.$transaction(async (tx) => {
       const createdBoard = await tx.board.create({
         data: {
@@ -217,7 +266,7 @@ export class AiService {
               title: task.title,
               description: task.description ?? null,
               priority: task.priority.toUpperCase() as Priority,
-              dueDate: parseDueDate(task.dueDate),
+              dueDate: resolveDueDate(task.dueDate, today),
               position: taskIndex,
               columnId: createdCol.id,
               createdBy: userId,

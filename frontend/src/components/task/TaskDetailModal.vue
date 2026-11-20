@@ -7,11 +7,6 @@ import BaseModal from '../common/BaseModal.vue';
 import BaseButton from '../common/BaseButton.vue';
 import ConfirmDialog from '../common/ConfirmDialog.vue';
 
-function today() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-}
-
 const props = defineProps<{
   show: boolean;
   task: Task | null;
@@ -84,7 +79,7 @@ watch(
       title.value = task.title;
       description.value = (task.description || '').replace(/<[^>]*>/g, '');
       priority.value = task.priority;
-      dueDate.value = task.dueDate ? task.dueDate.split('T')[0] : today();
+      dueDate.value = task.dueDate ? task.dueDate.split('T')[0] : '';
       error.value = '';
       editing.value = false;
       showDiscardConfirm.value = false;
