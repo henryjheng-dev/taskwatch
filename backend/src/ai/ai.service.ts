@@ -41,7 +41,7 @@ interface GeminiBoardSchema {
 
 /**
  * 對應 GeminiBoardSchema 的 JSON Schema。
- * 交給 generateContent 的 responseSchema，讓 Gemini「強制」輸出符合此結構的 JSON。
+ * 交給 generateContent 的 responseSchema，讓 Gemini 強制輸出符合此結構的 JSON。
  */
 const boardResponseSchema = {
   type: Type.OBJECT,
@@ -165,8 +165,6 @@ export class AiService {
    * POST /ai/generate
    * 根據使用者描述，用 Gemini 生成看板結構，並批次寫入 DB。
    * 每日限額（Redis 計數）。
-   *
-   * @returns 建立好的 Board 及其所有 Columns + Tasks
    */
   async generateBoard(dto: GenerateBoardDto, userId: number) {
     // ── 1. 先 INCR，再 check（原子操作，無 race condition）──────
@@ -182,29 +180,34 @@ export class AiService {
       );
     }
 
-    // ── 2. Gemini 呼叫 + DB 寫入：任一失敗都退還額度 ──
+    // 涵蓋 Gemini 失敗與 DB 交易失敗兩種情境，避免使用者因系統錯誤而扣掉次數
     try {
-      const parsedBoard = await this.callGemini(dto.prompt);
-      return await this.persistBoard(parsedBoard, userId);
+      const today = todayDateString();
+      const parsedBoard = await this.callGemini(dto.prompt, today);
+      return await this.persistBoard(parsedBoard, userId, today);
     } catch (error) {
       this.logger.error('AI 生成失敗', error);
-      // 涵蓋 Gemini 失敗與 DB 交易失敗兩種情境，避免使用者因系統錯誤白白扣掉次數
       await this.redis.decrement(usageKey);
       throw new BadRequestException('AI 生成失敗，請重新嘗試或修改描述');
     }
   }
 
   /**
-   * 呼叫 Gemini（結構化輸出），回傳解析後的看板結構。
+   * 呼叫 Gemini 回傳解析後的看板結構。
    */
-  private async callGemini(prompt: string): Promise<GeminiBoardSchema> {
+  private async callGemini(
+    prompt: string,
+    today: string,
+  ): Promise<GeminiBoardSchema> {
     const systemPrompt = `你是一位業界資深專業的 PM，客戶會描述一個專案需求，你需要依照他的需求依照你的專業為其生成詳細的看板結構。
 規則：
 - 最多 5 個欄位
 - 每個欄位最多 5 個任務
 - 使用繁體中文回應（若使用者用英文輸入則用英文）
 - 欄位名稱應反映工作流程狀態（例如：待辦、進行中、完成）
-- 只有在使用者明確提到時程或截止日期時才填 dueDate（格式 YYYY-MM-DD）
+- 今天是 ${today}（Asia/Taipei）
+- 若使用者要求安排時程（例如「一週內每天」）但沒有指定起始日，請以今天為起點，將任務分散到不同日期，不要全部排在同一天
+- 若使用者明確指定日期，直接使用該日期
 - 若使用者沒有提到任何日期，dueDate 必須為 null，不要自行推測或發明日期`;
 
     const response = await this.genai.models.generateContent({
@@ -232,9 +235,11 @@ export class AiService {
    * Prisma Transaction：批次建立 Board + Columns + Tasks。
    * 任一 INSERT 失敗會整筆回滾。
    */
-  private async persistBoard(parsedBoard: GeminiBoardSchema, userId: number) {
-    const today = todayDateString();
-
+  private async persistBoard(
+    parsedBoard: GeminiBoardSchema,
+    userId: number,
+    today: string,
+  ) {
     return this.prisma.$transaction(async (tx) => {
       const createdBoard = await tx.board.create({
         data: {

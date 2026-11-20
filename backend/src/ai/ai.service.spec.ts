@@ -252,6 +252,7 @@ describe('AiService', () => {
           contents: '建立專案',
           config: expect.objectContaining({
             responseMimeType: 'application/json',
+            systemInstruction: expect.stringContaining('2026-11-10'),
           }),
         }),
       );
