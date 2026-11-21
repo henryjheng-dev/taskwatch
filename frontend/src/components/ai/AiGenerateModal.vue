@@ -43,7 +43,7 @@ function handleClose() {
           v-model="prompt"
           :maxlength="MAX_LENGTH"
           rows="4"
-          placeholder="例如：我要一個音樂製作流程的專案，要在下週五前完成專案提案.... "
+          placeholder="例如：我要一個音樂製作流程的專案，期限五天，幫我安排每日任務.... "
           class="block w-full px-3 py-2 bg-white text-gray-800 text-sm rounded-sm border border-black/8 transition-colors placeholder:text-gray-600 focus:outline-none focus:border-black/20 resize-none"
         />
         <div class="flex justify-between text-xs font-light leading-relaxed text-slate-500">
