@@ -211,7 +211,7 @@ export class AiService {
 - 若使用者沒有提到任何日期，dueDate 必須為 null，不要自行推測或發明日期`;
 
     const response = await this.genai.models.generateContent({
-      model: 'gemini-3.5-flash-lite',
+      model: 'gemini-3.1-flash-lite',
       contents: prompt,
       config: {
         systemInstruction: systemPrompt,
