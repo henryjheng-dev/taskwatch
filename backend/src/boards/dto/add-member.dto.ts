@@ -1,3 +1,4 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { BoardRole } from '@/generated/prisma/client';
 
@@ -12,8 +13,8 @@ export class AddMemberDto {
 
   /**
    * 未填時 Service 預設指派 MEMBER 角色。
-   * 使用 Prisma 產生的 enum 確保型別與 DB 定義完全一致。
    */
+  @ApiPropertyOptional({ enum: BoardRole })
   @IsOptional()
   @IsEnum(BoardRole, { message: '角色必須是 ADMIN、MEMBER 或 GUEST' })
   role?: BoardRole;

@@ -1,3 +1,4 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsDateString,
   IsEnum,
@@ -16,22 +17,15 @@ export class CreateTaskDto {
   @MaxLength(255, { message: '任務標題不能超過 255 個字元' })
   title!: string;
 
-  /**
-   * Markdown 格式的任務描述，後端不轉義、原文儲存。
-   * 前端渲染時必須使用安全的 Markdown parser（如 DOMPurify），防止 XSS。
-   */
   @IsOptional()
   @IsString()
   description?: string;
 
+  @ApiPropertyOptional({ enum: Priority })
   @IsOptional()
   @IsEnum(Priority, { message: '優先級必須是 LOW、MEDIUM 或 HIGH' })
   priority?: Priority;
 
-  /**
-   * ISO 8601 日期字串，例如 "2024-12-31"。
-   * @IsDateString() 驗證格式，Service 存入 DB 時轉為 Date 物件。
-   */
   @IsOptional()
   @IsDateString({}, { message: '截止日期格式不正確，請使用 YYYY-MM-DD' })
   dueDate?: string;
