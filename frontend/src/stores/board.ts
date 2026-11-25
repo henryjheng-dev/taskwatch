@@ -11,10 +11,12 @@ import type {
 import { boardsApi, columnsApi, tasksApi } from '../api';
 
 export const useBoardStore = defineStore('board', () => {
+  // --- state ---
   const board = ref<Board | null>(null);
   const loading = ref(false);
   const archivedBoards = ref<BoardListItem[]>([]);
 
+  // --- Board ---
   async function fetchBoard(id: number) {
     loading.value = true;
     try {
@@ -30,14 +32,6 @@ export const useBoardStore = defineStore('board', () => {
     archivedBoards.value = res.data;
   }
 
-  function findTask(taskId: number): Task | undefined {
-    if (!board.value) return;
-    for (const col of board.value.columns) {
-      const t = col.tasks.find((x) => x.id === taskId);
-      if (t) return t;
-    }
-  }
-
   function updateBoardLocally(name?: string, archivedAt?: string | null) {
     if (!board.value) return;
     if (name) board.value.name = name;
@@ -48,6 +42,47 @@ export const useBoardStore = defineStore('board', () => {
     const res = await boardsApi.archive(boardId);
     if (board.value && board.value.id === boardId) {
       board.value.archivedAt = res.data.archivedAt;
+    }
+  }
+
+  // --- Column ---
+  async function createColumn(boardId: number, name: string) {
+    const res = await columnsApi.create(boardId, { name });
+    const column = { ...res.data, tasks: res.data.tasks ?? [] };
+    board.value?.columns.push(column);
+    board.value?.columns.sort((a, b) => a.position - b.position);
+  }
+
+  async function updateColumn(boardId: number, columnId: number, name: string) {
+    await columnsApi.update(boardId, columnId, { name });
+    const col = board.value?.columns.find((c) => c.id === columnId);
+    if (col) col.name = name;
+  }
+
+  async function deleteColumn(boardId: number, columnId: number) {
+    await columnsApi.delete(boardId, columnId);
+    if (!board.value) return;
+    const idx = board.value.columns.findIndex((c) => c.id === columnId);
+    if (idx !== -1) board.value.columns.splice(idx, 1);
+  }
+
+  async function reorderColumns(boardId: number, columnIds: number[]) {
+    const data = { columns: columnIds.map((id, i) => ({ id, position: i })) };
+    await columnsApi.reorder(boardId, data);
+    if (board.value) {
+      const map = new Map(board.value.columns.map((c) => [c.id, c]));
+      board.value.columns = columnIds
+        .map((id) => map.get(id))
+        .filter((c): c is Column => c !== undefined);
+    }
+  }
+
+  // --- Task ---
+  function findTask(taskId: number): Task | undefined {
+    if (!board.value) return;
+    for (const col of board.value.columns) {
+      const t = col.tasks.find((x) => x.id === taskId);
+      if (t) return t;
     }
   }
 
@@ -80,37 +115,7 @@ export const useBoardStore = defineStore('board', () => {
     }
   }
 
-  async function reorderColumns(boardId: number, columnIds: number[]) {
-    const data = { columns: columnIds.map((id, i) => ({ id, position: i })) };
-    await columnsApi.reorder(boardId, data);
-    if (board.value) {
-      const map = new Map(board.value.columns.map((c) => [c.id, c]));
-      board.value.columns = columnIds
-        .map((id) => map.get(id))
-        .filter((c): c is Column => c !== undefined);
-    }
-  }
-
-  async function createColumn(boardId: number, name: string) {
-    const res = await columnsApi.create(boardId, { name });
-    const column = { ...res.data, tasks: res.data.tasks ?? [] };
-    board.value?.columns.push(column);
-    board.value?.columns.sort((a, b) => a.position - b.position);
-  }
-
-  async function deleteColumn(boardId: number, columnId: number) {
-    await columnsApi.delete(boardId, columnId);
-    if (!board.value) return;
-    const idx = board.value.columns.findIndex((c) => c.id === columnId);
-    if (idx !== -1) board.value.columns.splice(idx, 1);
-  }
-
-  async function updateColumn(boardId: number, columnId: number, name: string) {
-    await columnsApi.update(boardId, columnId, { name });
-    const col = board.value?.columns.find((c) => c.id === columnId);
-    if (col) col.name = name;
-  }
-
+  // --- Snapshot / Reset ---
   function takeSnapshot() {
     return JSON.parse(JSON.stringify(board.value));
   }
