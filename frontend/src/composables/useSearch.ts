@@ -28,12 +28,13 @@ export function useSearch<T>(
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
   let abortController: AbortController | null = null;
 
-  // ─── 取消所有進行中的操作 ──────────────────────────────────────
   function cancel() {
+    // 取消防抖計時器
     if (debounceTimer) {
       clearTimeout(debounceTimer);
       debounceTimer = null;
     }
+    // 直接中斷請求
     if (abortController) {
       abortController.abort();
       abortController = null;
