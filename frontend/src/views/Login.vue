@@ -33,7 +33,7 @@ async function handleLogin() {
   try {
     await authStore.login({ email: email.value, password: password.value });
     router.push('/boards');
-  } catch (err: any) {
+  } catch (err: any) {   
     const message = err.response?.data?.message;
     if (Array.isArray(message)) {
       toast.error(message.join(', '));
@@ -63,7 +63,7 @@ async function handleGoogleLogin(credential: string) {
 
 <template>
   <AuthLayout :image-placeholder="false" left-panel-width="lg:w-[45%]">
-    <!-- 左側圖片區塊 (加上 relative 與適當 padding) -->
+    <!-- 左側圖片區塊 -->
     <template #image>
       <div class="relative w-full h-full p-4 lg:p-6">
         <div class="w-full h-full rounded-2xl overflow-hidden relative shadow-inner bg-gray-50">
@@ -76,7 +76,6 @@ async function handleGoogleLogin(credential: string) {
       </div>
     </template>
 
-    <!-- 右側表單區塊 (讓寬度更加大氣) -->
     <div class="w-full max-w-md mx-auto space-y-6">
       <!-- 標題區 -->
       <div class="space-y-2">

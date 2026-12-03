@@ -3,7 +3,7 @@ import type { Router } from 'vue-router';
 
 let routerInstance: Router | null = null;
 let accessToken: string | null = null;
-// 用依賴注入取代 import 避免循環依賴
+// 由外部注入：router 依賴 auth store，auth store 依賴 api，api 若再 import router 就會形成循環
 export function injectRouter(router: Router) {
   routerInstance = router;
 }
@@ -28,15 +28,17 @@ const AUTH_ENDPOINTS = [
 function isAuthEndpoint(url?: string): boolean {
   return AUTH_ENDPOINTS.some((path) => url === path || url?.startsWith(`${path}?`));
 }
-// 用 Queue 來存取多個同時觸發的 Pomise，解決 Token Refresh Race Condition 的可能
+
 let isRefreshing = false;
+// 用 Queue 來存取多個同時觸發的 Pomise，解決 Token Refresh Race Condition 的可能
 let failedQueue: Array<{
   resolve: (value: unknown) => void;
   reject: (reason: unknown) => void;
 }> = [];
 
 /**
- * @description 批次處理目前在佇列中等待的 API 請求。
+ * @description
+ * 批次處理目前在佇列中等待的 API 請求。
  * 根據傳入的 error 決定要全數放行 (resolve) 或是全數拒絕 (reject)，處理完畢後會自動清空佇列。
  */
 function processQueue(error: unknown) {
@@ -58,7 +60,9 @@ api.interceptors.request.use(
     }
     return config;
   },
-  (error) => Promise.reject(error),
+  (error) => {
+    return Promise.reject(error);
+  },
 );
 
 // Response data 解包
@@ -71,9 +75,15 @@ api.interceptors.response.use(
     const originalRequest = error.config;
     const status = error.response?.status;
 
+    /**
+     * 1. token 失效
+     * 2. 該請求沒有重試過，避免刷新後仍 401 造成無限重送
+     * 3. 登入 / 刷新 API 本身的 401 不該觸發刷新，否則 refresh 失敗會再觸發 refresh，形成死循環
+     */
     if (status === 401 && !originalRequest._retry && !isAuthEndpoint(originalRequest.url)) {
       originalRequest._retry = true;
 
+      // 已有請求正在刷新 token，先排隊，刷新完成後再統一重送，避免重複 refresh
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
@@ -83,7 +93,7 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        // 用動態引入來避免循環依賴
+        // 動態引入避免循環依賴：auth store 依賴 api 實例，api interceptor 又需要 auth store
         const { useAuthStore } = await import('../stores/auth');
         const authStore = useAuthStore();
         await authStore.refresh();

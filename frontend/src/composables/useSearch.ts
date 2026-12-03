@@ -1,20 +1,5 @@
 import { ref, watch, onUnmounted } from 'vue';
 
-/**
- * 共用搜尋邏輯 composable
- *
- * 功能：
- *  - v-model 綁定 query，自動 debounce + abort controller
- *  - search(val) 手動觸發（跳過 debounce），供 composition input 使用
- *  - reset() 清除所有狀態
- *
- * 使用方式：
- *   const { query, results, loading, search, reset } = useSearch<T>(
- *     (q, signal) => api.search(q, signal),
- *     { debounceMs: 300 },
- *   )
- */
-
 export function useSearch<T>(
   fetchFn: (query: string, signal: AbortSignal) => Promise<T[]>,
   options?: { debounceMs?: number },
@@ -41,7 +26,6 @@ export function useSearch<T>(
     }
   }
 
-  // ─── 真正發送 API ────────────────────────────────────────────
   async function execute(val: string) {
     if (!val.trim()) return;
     loading.value = true;
@@ -57,7 +41,6 @@ export function useSearch<T>(
     }
   }
 
-  // ─── v-model / watch 自動搜尋（含 debounce）────────────────────
   watch(query, (val) => {
     if (debounceTimer) clearTimeout(debounceTimer);
     if (abortController) abortController.abort();
@@ -71,18 +54,6 @@ export function useSearch<T>(
     debounceTimer = setTimeout(() => execute(val), debounceMs);
   });
 
-  // ─── 手動觸發搜尋（跳過 debounce，例如 compositionend）─────────
-  function search(val: string) {
-    cancel();
-    if (!val.trim()) {
-      results.value = [];
-      loading.value = false;
-      return;
-    }
-    execute(val);
-  }
-
-  // ─── 清除狀態 ─────────────────────────────────────────────────
   function reset() {
     cancel();
     query.value = '';
@@ -92,5 +63,5 @@ export function useSearch<T>(
 
   onUnmounted(cancel);
 
-  return { query, results, loading, search, reset };
+  return { query, results, loading, reset };
 }

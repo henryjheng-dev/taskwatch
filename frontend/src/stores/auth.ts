@@ -4,12 +4,13 @@ import type { User, LoginRequest, RegisterRequest, GoogleLoginRequest } from '..
 import { authApi } from '../api';
 import { setAccessToken } from '../api/client';
 
+// 同瀏覽器、同源分頁同步驗證狀態的廣播頻道
 const authChannel =
   typeof window !== 'undefined' && 'BroadcastChannel' in window
     ? new BroadcastChannel('taskwatch-auth')
     : null;
 
-// 同一分頁內共用同一個 refresh Promise，避免 init() 與 axios interceptor 同時刷新
+// 在同一分頁內共用同一個 refresh Promise，避免 init() 與 axios interceptor 同時刷新
 let refreshPromise: Promise<void> | null = null;
 
 export const useAuthStore = defineStore('auth', () => {
