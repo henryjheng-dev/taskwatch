@@ -3,7 +3,7 @@ import { IsInt, IsOptional, Min } from 'class-validator';
 /**
  * 拖曳移動任務的 Payload。
  *
- * 設計決策：Move（換欄位）和 Reorder（同欄位調整順序）合用同一個 DTO。
+ * Move（換欄位）和 Reorder（同欄位調整順序）合用同一個 DTO。
  * - 只傳 position：同欄位排序
  * - 傳 targetColumnId + position：跨欄位移動
  */

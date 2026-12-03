@@ -14,7 +14,7 @@ interface HttpExceptionResponse {
   statusCode?: number;
 }
 
-// PRD §3.2 錯誤碼對照表
+// 錯誤碼對照表
 const HTTP_CODE_MAP: Record<number, string> = {
   400: 'VALIDATION_FAILED',
   401: 'UNAUTHORIZED',
@@ -54,8 +54,6 @@ export class HttpExceptionFilter implements ExceptionFilter {
         message = res.message;
       }
     } else if (exception instanceof Error) {
-      // 內部錯誤細節只進 logger（下方已記錄），不外洩給客戶端，
-      // 避免洩漏套件名稱、檔案路徑等資訊供攻擊者偵察。
       message = 'Internal Server Error';
     }
 
@@ -66,7 +64,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       );
     }
 
-    // PRD §3.3 統一錯誤格式
+    // 統一錯誤格式
     response.status(status).json({
       success: false,
       code,

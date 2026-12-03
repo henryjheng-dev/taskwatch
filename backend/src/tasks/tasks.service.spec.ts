@@ -344,9 +344,9 @@ describe('TasksService', () => {
       prisma.task.findUnique.mockResolvedValue(task);
       prisma.task.update.mockResolvedValue({ id: 100 });
 
-      await expect(
-        service.move(100, 1, { position: 2 }),
-      ).resolves.toEqual({ id: 100 });
+      await expect(service.move(100, 1, { position: 2 })).resolves.toEqual({
+        id: 100,
+      });
 
       expect(authz.requirePermission).toHaveBeenCalledWith(
         1,

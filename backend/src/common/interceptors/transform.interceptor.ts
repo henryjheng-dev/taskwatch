@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import type { Response } from 'express';
 
-// PRD §3.3 統一成功 Response 格式
+// 統一成功 Response 的格式
 @Injectable()
 export class TransformInterceptor<T> implements NestInterceptor<
   T,

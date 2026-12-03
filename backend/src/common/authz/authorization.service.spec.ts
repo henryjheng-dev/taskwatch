@@ -1,5 +1,4 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
-import type { BoardRole } from '@/generated/prisma/client';
 import { AuthorizationService } from './authorization.service';
 import { Permission } from './permission.enum';
 import { ROLE_PERMISSIONS } from './role-permissions';
@@ -8,7 +7,7 @@ jest.mock('../../prisma/prisma.service', () => ({
   PrismaService: class PrismaService {},
 }));
 
-const role = (value: 'ADMIN' | 'MEMBER' | 'GUEST') => value as BoardRole;
+const role = (value: 'ADMIN' | 'MEMBER' | 'GUEST') => value;
 
 describe('AuthorizationService', () => {
   let prisma: {

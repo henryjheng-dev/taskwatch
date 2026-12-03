@@ -18,22 +18,20 @@ async function bootstrap() {
   app.use(cookieParser());
   app.use(compression());
 
-  // ── CORS ──────────────────────────────────────────────────────────
+  // CORS
   app.enableCors({
     origin: configService.getOrThrow<string>('CORS_ORIGIN'),
-    // 允許前端在跨域請求時攜帶 Cookie 與 Authorization Headers
     credentials: true,
   });
 
-  // ── Validation ────────────────────────────────────────────────────
-  // ValidationPipe：對所有傳入 Controller 的 DTO 進行型別檢查與過濾
+  // Validation
   app.useGlobalPipes(
     new ValidationPipe({
       // 只保留帶有 class-validator 裝飾器的屬性，其餘視為未知欄位
       whitelist: true,
       // 搭配 whitelist：遇到未知欄位時直接回 400
       forbidNonWhitelisted: true,
-      // 將請求中的 plain object 轉成 DTO 類別實例，讓類別方法與裝飾器行為生效
+      // 將 plain object 轉成 DTO 實例，並依 TS 型別轉換路徑 / query 參數
       transform: true,
       transformOptions: {
         // 依 DTO 型別轉換 query/param 的字串
@@ -42,7 +40,7 @@ async function bootstrap() {
     }),
   );
 
-  // ── 全域 Filter / Interceptors ────────────────────────────────────
+  // 全域 Filter / Interceptors
   app.useGlobalFilters(new HttpExceptionFilter());
   app.useGlobalInterceptors(
     // 統一包裝成功回應的資料格式
@@ -51,7 +49,7 @@ async function bootstrap() {
     new LoggingInterceptor(),
   );
 
-  // ── Swagger ────────────────────────────────────────────────────────
+  // Swagger
   const swaggerConfig = new DocumentBuilder()
     .setTitle('TaskWatch API')
     .setDescription('TaskWatch 專案管理系統 REST API 文件')

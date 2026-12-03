@@ -42,7 +42,6 @@ export class ColumnsService {
     });
   }
 
-  /** 更新欄位名稱或 position，需要 UPDATE_COLUMN 權限。 */
   async update(
     boardId: number,
     columnId: number,
@@ -63,14 +62,6 @@ export class ColumnsService {
     });
   }
 
-  /**
-   * 批次重新排序所有欄位。
-   * 使用 Prisma.$transaction 確保所有 UPDATE 要麼全部成功，要麼全部回滾。
-   * 這是拖曳排序的標準實作模式。
-   *
-   * 防跨看板 IDOR：在交易內先抓出本看板所有欄位做白名單，
-   * 校驗 payload 必須「恰好包含」該看板全部欄位（不得缺漏、不得含外來 id、不得重複）。
-   */
   async reorder(boardId: number, userId: number, dto: ReorderColumnsDto) {
     await this.authz.requirePermission(
       userId,
@@ -87,11 +78,9 @@ export class ColumnsService {
       const validIds = new Set(boardColumns.map((c) => c.id));
       const payloadIds = dto.columns.map((c) => c.id);
 
-      // 重複 id 直接拒絕（防 payload 塞同一個 id 繞過全量校驗）
       if (new Set(payloadIds).size !== payloadIds.length) {
         throw new BadRequestException('排序清單包含重複的欄位');
       }
-      // 全量語意：payload 必須恰好涵蓋本看板所有欄位
       if (payloadIds.length !== validIds.size) {
         throw new BadRequestException('排序清單必須包含看板的所有欄位');
       }
@@ -112,10 +101,6 @@ export class ColumnsService {
     });
   }
 
-  /**
-   * 刪除欄位（包含其下所有 Task，因 Prisma schema 設定了 onDelete: Cascade）。
-   * 需要 DELETE_COLUMN 權限。
-   */
   async remove(boardId: number, columnId: number, userId: number) {
     await this.authz.requirePermission(
       userId,
@@ -128,11 +113,9 @@ export class ColumnsService {
     await this.prisma.column.delete({ where: { id: columnId } });
   }
 
-  // ─────────────────────── Helper ────────────────────────────────────────
-
+  // Helper
   /**
    * 防止跨看板操作：確認 column 確實屬於指定的 board。
-   * 若不屬於，拋 404（不洩漏 column 是否存在於其他看板）。
    */
   async assertColumnBelongsToBoard(columnId: number, boardId: number) {
     const column = await this.prisma.column.findFirst({

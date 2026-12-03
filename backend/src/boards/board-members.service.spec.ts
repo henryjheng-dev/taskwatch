@@ -251,9 +251,9 @@ describe('BoardMembersService', () => {
       const dbError = new Error('db down');
       prisma.boardMember.create.mockRejectedValue(dbError);
 
-      await expect(
-        service.addMember(10, 1, { query: 'Alice' }),
-      ).rejects.toBe(dbError);
+      await expect(service.addMember(10, 1, { query: 'Alice' })).rejects.toBe(
+        dbError,
+      );
     });
 
     it('看板已封存時不查詢使用者', async () => {

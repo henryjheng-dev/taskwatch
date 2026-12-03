@@ -20,7 +20,6 @@ import { AuthProvider, Prisma } from '@/generated/prisma/client';
 
 const BCRYPT_ROUNDS = 12;
 
-// 輪替後的舊 refresh token 在此期間內重送，視為分頁競態或網路重試，不撤銷整個 session
 const REFRESH_ROTATION_GRACE_MS = 10_000;
 
 @Injectable()
@@ -91,7 +90,7 @@ export class AuthService {
   }
 
   async refreshTokens(rawRefreshToken: string): Promise<LoginResponse> {
-    // 1. 正常輪替：舊 token 標記 revokedAt，發一組新的
+    // 1. 正常輪替：舊 token 標記 revokedAt，並發一組新的
     const rotated = await this.refreshTokensRepo.revokeOne(rawRefreshToken);
     if (rotated) {
       return this.buildLoginResponse(rotated.userId);

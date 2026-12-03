@@ -2,15 +2,6 @@ import { Injectable } from '@nestjs/common';
 import type { ThrottlerStorage } from '@nestjs/throttler';
 import type { Redis } from 'ioredis';
 
-/**
- * 以 Redis 實現的 ThrottlerStorage（固定視窗 + 封鎖）。
- *
- * 動機：@nestjs/throttler 內建的 storage 是記憶體版（ThrottlerStorageService），
- * 多實例水平擴展時每個 process 各自計數，限流會失效。
- * 本實作將計數搬到共享的 Redis，用 Lua script 保證「讀取＋遞增＋過期」的原子性。
- *
- * Key 結構：throttle:{trackerKey}:{throttlerName}（Hash，欄位 totalHits/expiresAt/blockExpiresAt/isBlocked）
- */
 const INCREMENT_SCRIPT = `
 local key = KEYS[1]
 local ttl = tonumber(ARGV[1])

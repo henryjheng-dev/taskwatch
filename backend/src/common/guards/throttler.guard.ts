@@ -2,8 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ThrottlerException, ThrottlerGuard } from '@nestjs/throttler';
 
 /**
- * 自訂 ThrottlerGuard，覆寫錯誤訊息為中文。
- * 與 HttpExceptionFilter 整合：429 → RATE_LIMITED
+ * 自訂 ThrottlerGuard 的錯誤訊息
  */
 @Injectable()
 export class CustomThrottlerGuard extends ThrottlerGuard {

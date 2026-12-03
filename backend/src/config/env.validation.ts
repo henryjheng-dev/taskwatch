@@ -32,7 +32,6 @@ export const envValidationSchema = Joi.object({
 
   // ── Gemini AI ────────────────────────────────────────────
   GEMINI_API_KEY: Joi.string().required(),
-  // Gemini API 限額 : 一個帳號先暫定每日 5 次
   AI_DAILY_LIMIT: Joi.number().integer().min(1).default(5),
 
   // ── Redis ─────────────────────────────────────────────────

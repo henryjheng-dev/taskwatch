@@ -36,7 +36,7 @@ export class BoardMembersService {
     });
   }
 
-  /** 搜尋使用者（排除已是看板成員的），用於邀請功能，需要 SEARCH_MEMBERS 權限 */
+  /** 搜尋使用者（排除已是看板成員的） */
   async searchUsers(boardId: number, userId: number, query: string) {
     await this.authz.requirePermission(
       userId,
@@ -44,7 +44,7 @@ export class BoardMembersService {
       Permission.SEARCH_MEMBERS,
     );
 
-    // 空字串不回傳名單（避免等於列出全部）；1 個字即可搜尋，符合中文姓氏情境
+    // 1 個字即可搜尋，符合中文姓氏情境
     const keyword = query.trim();
     if (!keyword) return [];
 

@@ -17,14 +17,7 @@ export class TasksService {
     private readonly authz: AuthorizationService,
   ) {}
 
-  // ────────────────────────── Task CRUD ──────────────────────────────────
-
-  /**
-   * 建立任務：
-   * 1. requirePermission(CREATE_TASK) 確認權限
-   * 2. 確認 column 存在且屬於 boardId
-   * 3. position 自動計算（同 column 的現有任務數量）
-   */
+  // Task
   async create(
     boardId: number,
     columnId: number,
@@ -58,7 +51,6 @@ export class TasksService {
     });
   }
 
-  /** 更新任務內容，需要 UPDATE_TASK 權限。 */
   async update(taskId: number, userId: number, dto: UpdateTaskDto) {
     const task = await this.getTaskWithBoard(taskId);
     const boardId = task.column.boardId;
@@ -79,7 +71,6 @@ export class TasksService {
     });
   }
 
-  /** 刪除任務：DELETE_TASK 權限者 或 任務建立者（關係型規則）。 */
   async remove(taskId: number, userId: number) {
     const task = await this.getTaskWithBoard(taskId);
     const boardId = task.column.boardId;
@@ -97,7 +88,6 @@ export class TasksService {
   }
 
   /**
-   * 移動任務（跨欄位或同欄位排序）。
    * targetColumnId 未傳代表只調整同欄位的 position。
    */
   async move(taskId: number, userId: number, dto: MoveTaskDto) {
@@ -123,12 +113,8 @@ export class TasksService {
     });
   }
 
-  // ─────────────────────── Helper ────────────────────────────────────────
+  // Helper
 
-  /**
-   * 取得任務同時帶入 column.boardId，
-   * 供鑑權使用，集中查詢避免重複 DB 查詢。
-   */
   private async getTaskWithBoard(taskId: number) {
     const task = await this.prisma.task.findUnique({
       where: { id: taskId },

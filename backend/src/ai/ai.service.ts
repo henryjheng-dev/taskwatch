@@ -12,9 +12,9 @@ import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
 import { GenerateBoardDto } from './dto/generate-board.dto';
 
-/** Redis Key 格式：ai_usage:{userId} */
+const logger = new Logger('AiService');
+
 const aiUsageKey = (userId: number) => `ai_usage:${userId}`;
-/** TTL = 24 小時 */
 const SECONDS_IN_A_DAY = 24 * 60 * 60;
 
 /** AI 生成日期的時區基準 */
@@ -22,7 +22,6 @@ const APP_TIME_ZONE = 'Asia/Taipei';
 
 /**
  * Gemini 預期回傳的 JSON 結構（型別定義）
- * 對應 PRD §7.2 回應格式規格
  */
 interface GeminiColumn {
   name: string;
@@ -40,7 +39,6 @@ interface GeminiBoardSchema {
 }
 
 /**
- * 對應 GeminiBoardSchema 的 JSON Schema。
  * 交給 generateContent 的 responseSchema，讓 Gemini 強制輸出符合此結構的 JSON。
  */
 const boardResponseSchema = {
@@ -92,10 +90,6 @@ const boardResponseSchema = {
   required: ['boardName', 'columns'],
 };
 
-/**
- * 防止格式錯誤或不存在的日期（例如 AI 誤生成的無效日期）污染後續流程；
- * 僅接受合法的 UTC `YYYY-MM-DD` 日期，否則回傳 null。
- */
 export function toUtcDateOnly(value: string): Date | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return null;
@@ -140,6 +134,9 @@ export function resolveDueDate(
 
   const parsed = toUtcDateOnly(value);
   if (!parsed || parsed.getTime() < todayDate.getTime()) {
+    logger.warn(
+      `Due date "${value}" invalid or in the past, fallback to ${today}`,
+    );
     return todayDate;
   }
   return parsed;
@@ -147,7 +144,7 @@ export function resolveDueDate(
 
 @Injectable()
 export class AiService {
-  private readonly logger = new Logger(AiService.name);
+  private readonly logger = logger;
   private readonly genai: GoogleGenAI;
   private readonly aiDailyLimit: number;
 
@@ -161,17 +158,10 @@ export class AiService {
     this.aiDailyLimit = this.configService.get<number>('AI_DAILY_LIMIT') ?? 5;
   }
 
-  /**
-   * POST /ai/generate
-   * 根據使用者描述，用 Gemini 生成看板結構，並批次寫入 DB。
-   * 每日限額（Redis 計數）。
-   */
   async generateBoard(dto: GenerateBoardDto, userId: number) {
-    // ── 1. 先 INCR，再 check（原子操作，無 race condition）──────
     const usageKey = aiUsageKey(userId);
     const count = await this.redis.increment(usageKey, SECONDS_IN_A_DAY);
     if (count > this.aiDailyLimit) {
-      // 超限請求不應消耗額度：把剛才 INCR 的計數退還，避免 used 持續膨脹
       await this.redis.decrement(usageKey);
       const ttl = await this.redis.ttl(usageKey);
       throw new HttpException(
@@ -227,13 +217,12 @@ export class AiService {
     if (!raw) {
       throw new Error('Gemini 回傳內容為空');
     }
-    // responseSchema 已保證輸出是符合結構的 JSON，不需要再處理 markdown code fence
     return JSON.parse(raw) as GeminiBoardSchema;
   }
 
   /**
    * Prisma Transaction：批次建立 Board + Columns + Tasks。
-   * 任一 INSERT 失敗會整筆回滾。
+   * 任一 INSERT 失敗會整筆 rollback。
    */
   private async persistBoard(
     parsedBoard: GeminiBoardSchema,
@@ -280,7 +269,6 @@ export class AiService {
         }
       }
 
-      // 回傳完整的 board 含 columns + tasks
       return tx.board.findUniqueOrThrow({
         where: { id: createdBoard.id },
         include: {
@@ -296,7 +284,6 @@ export class AiService {
   }
 
   /**
-   * GET /ai/usage
    * 查詢今日已使用次數及剩餘次數。
    */
   async getUsage(userId: number) {

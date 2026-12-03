@@ -69,9 +69,10 @@ describe('ColumnsService', () => {
       });
       prisma.column.create.mockResolvedValue({ id: 30, position: 6 });
 
-      await expect(
-        service.create(10, 1, { name: 'Done' }),
-      ).resolves.toEqual({ id: 30, position: 6 });
+      await expect(service.create(10, 1, { name: 'Done' })).resolves.toEqual({
+        id: 30,
+        position: 6,
+      });
 
       expect(authz.requirePermission).toHaveBeenCalledWith(
         1,
@@ -117,9 +118,9 @@ describe('ColumnsService', () => {
         new ForbiddenException('沒有權限'),
       );
 
-      await expect(service.create(10, 1, { name: 'Todo' })).rejects.toBeInstanceOf(
-        ForbiddenException,
-      );
+      await expect(
+        service.create(10, 1, { name: 'Todo' }),
+      ).rejects.toBeInstanceOf(ForbiddenException);
       expect(boardsService.assertNotArchived).not.toHaveBeenCalled();
       expect(prisma.column.create).not.toHaveBeenCalled();
     });
@@ -129,9 +130,9 @@ describe('ColumnsService', () => {
         new ForbiddenException('看板已封存'),
       );
 
-      await expect(service.create(10, 1, { name: 'Todo' })).rejects.toBeInstanceOf(
-        ForbiddenException,
-      );
+      await expect(
+        service.create(10, 1, { name: 'Todo' }),
+      ).rejects.toBeInstanceOf(ForbiddenException);
       expect(prisma.column.aggregate).not.toHaveBeenCalled();
       expect(prisma.column.create).not.toHaveBeenCalled();
     });

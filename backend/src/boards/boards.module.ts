@@ -9,10 +9,6 @@ import { AuthorizationModule } from '../common/authz/authorization.module';
   imports: [PrismaModule, AuthorizationModule],
   controllers: [BoardsController],
   providers: [BoardsService, BoardMembersService],
-  /**
-   * 匯出 BoardsService，讓 ColumnsModule / TasksModule 可以注入
-   * 並呼叫 assertNotArchived() / assertColumnBelongsToBoard() 等看板輔助方法。
-   */
   exports: [BoardsService],
 })
 export class BoardsModule {}

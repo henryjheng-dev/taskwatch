@@ -7,12 +7,7 @@ import { ColumnsModule } from '../columns/columns.module';
 import { AuthorizationModule } from '../common/authz/authorization.module';
 
 @Module({
-  imports: [
-    PrismaModule,
-    BoardsModule, // 注入 BoardsService（assertNotArchived）
-    ColumnsModule, // 注入 ColumnsService（assertColumnBelongsToBoard）
-    AuthorizationModule, // 注入 AuthorizationService（Permission 矩陣）
-  ],
+  imports: [PrismaModule, BoardsModule, ColumnsModule, AuthorizationModule],
   controllers: [TasksController],
   providers: [TasksService],
 })

@@ -25,13 +25,12 @@ import { CurrentUser } from './decorators/current-user.decorator';
 const LOGIN_THROTTLE_TTL = 15 * 60 * 1000;
 const LOGIN_THROTTLE_LIMIT = 10;
 
-// 註冊端點速率限制：10 次 / 1 小時（防帳號洪水，比登入寬鬆——正常人短期只註冊 1~2 帳）
+// 註冊端點速率限制：10 次 / 1 小時（防帳號洪水）
 const REGISTER_THROTTLE_TTL = 60 * 60 * 1000;
 const REGISTER_THROTTLE_LIMIT = 10;
 
 const REFRESH_COOKIE = 'refresh_token';
 
-/** Cookie 設定 */
 const cookieOptions = (secureProd: boolean, maxAge: number) => ({
   httpOnly: true,
   sameSite: secureProd ? ('none' as const) : ('strict' as const),
@@ -55,12 +54,6 @@ export class AuthController {
     );
   }
 
-  /**
-   * POST /auth/register
-   * 建立新帳號，成功後直接回傳 accessToken（免二次登入）。
-   * Refresh token 寫入 httpOnly Cookie。
-   * 速率限制：10 次 / 1 小時，防帳號洪水。
-   */
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
   @Throttle({
@@ -80,11 +73,6 @@ export class AuthController {
     return { accessToken, user };
   }
 
-  /**
-   * POST /auth/login
-   * Email + 密碼 登入，回傳 accessToken + user 資訊；refresh token 寫入 Cookie。
-   * 獨立的 Throttle 設定：10 次 / 15 分鐘，防暴力破解。
-   */
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @Throttle({
@@ -104,11 +92,6 @@ export class AuthController {
     return { accessToken, user };
   }
 
-  /**
-   * POST /auth/refresh
-   * 用 httpOnly Cookie 裡的 refresh token 換新的 token pair。
-   * 不需要 JWT Guard，因為 access token 此時已過期。
-   */
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   async refresh(
@@ -132,7 +115,6 @@ export class AuthController {
   }
 
   /**
-   * POST /auth/logout
    * 需要有效的 access token（JwtAuthGuard）。
    * 撤銷該 user 所有 refresh token 並清除 Cookie。
    */

@@ -20,7 +20,6 @@ export class PrismaService extends PrismaClient {
 
       ...(useSsl ? { ssl: true } : {}),
 
-      // 在這裡加入允許公鑰檢索的參數，解決連線無聲卡死的問題
       allowPublicKeyRetrieval: true,
       logger: {
         error: (error) => {

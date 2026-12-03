@@ -22,20 +22,16 @@ import type { Redis } from 'ioredis';
       isGlobal: true,
       validationSchema: envValidationSchema,
       validationOptions: {
-        // 直接允許作業系統自帶的其他未知環境變數
         allowUnknown: true,
-        // 一次列出所有缺失，方便除錯
         abortEarly: false,
       },
     }),
     PrismaModule,
     ThrottlerModule.forRootAsync({
-      // ConfigModule 已是 isGlobal，不需要重複 imports
       inject: [ConfigService, REDIS_CLIENT],
       useFactory: (configService: ConfigService, redisClient: Redis) => ({
         throttlers: [
           {
-            // THROTTLE_TTL 從 .env 讀取（秒） × 1000 = 毫秒
             ttl: configService.getOrThrow<number>('THROTTLE_TTL') * 1000,
             limit: configService.getOrThrow<number>('THROTTLE_LIMIT'),
             blockDuration:
@@ -43,7 +39,6 @@ import type { Redis } from 'ioredis';
               1000,
           },
         ],
-        // 用 Redis 當限流 storage，確保多實例部署下計數共享、限流不失效
         storage: new RedisThrottlerStorage(redisClient),
       }),
     }),

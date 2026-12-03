@@ -31,8 +31,7 @@ export class BoardsService {
     private readonly authz: AuthorizationService,
   ) {}
 
-  // ─────────────────────────── Board CRUD ────────────────────────────────
-
+  // Board
   async create(userId: number, dto: CreateBoardDto) {
     return this.prisma.board.create({
       data: {
@@ -93,11 +92,6 @@ export class BoardsService {
     }));
   }
 
-  /**
-   * 取得看板詳情（含欄位 + 任務）。
-   * 只有成員才能看，非成員直接拋 404（而非 403），避免洩漏「該 Board 存在」的資訊。
-   * （OWASP: Object-Level Authorization）
-   */
   async findOne(boardId: number, userId: number) {
     await this.authz.requireMember(boardId, userId);
 
@@ -107,7 +101,6 @@ export class BoardsService {
     });
   }
 
-  /** 更新看板設定，需要 UPDATE_BOARD 權限。 */
   async update(boardId: number, userId: number, dto: UpdateBoardDto) {
     await this.authz.requirePermission(
       userId,
@@ -121,9 +114,7 @@ export class BoardsService {
     });
   }
 
-  /** 刪除看板，只有 owner 可執行（關係型規則，不走角色矩陣）。 */
   async remove(boardId: number, userId: number) {
-    // 先確認是成員：非成員一律 404，避免洩漏看板存在性
     await this.authz.requireMember(boardId, userId);
 
     const board = await this.prisma.board.findUnique({
@@ -134,7 +125,6 @@ export class BoardsService {
     await this.prisma.board.delete({ where: { id: boardId } });
   }
 
-  /** 封存看板，需要 ARCHIVE_BOARD 權限。 */
   async archive(boardId: number, userId: number) {
     await this.authz.requirePermission(
       userId,
@@ -147,7 +137,6 @@ export class BoardsService {
     });
   }
 
-  /** 恢復看板，需要 RESTORE_BOARD 權限。 */
   async restore(boardId: number, userId: number) {
     await this.authz.requirePermission(
       userId,
@@ -160,14 +149,11 @@ export class BoardsService {
     });
   }
 
-  // ──────────────────────────── Search / Recent ──────────────────────────
-
+  // Search / Recent
   /**
-   * 搜尋使用者有權限查看的看板（透過 boardMembers 關聯）。
    * 搜尋範圍限於使用者是 owner 或 member 的看板，不可跨權限查詢。
    */
   async search(userId: number, query: string) {
-    // 空字串不回傳清單，避免行為等同「列出全部」；1 個字即可搜尋
     const keyword = query.trim();
     if (!keyword) return [];
 
@@ -198,9 +184,7 @@ export class BoardsService {
     });
   }
 
-  // ──────────────────────────── Helpers ──────────────────────────────────
-
-  /** 確認看板未封存，否則拋 Forbidden。 */
+  // Helpers
   async assertNotArchived(boardId: number) {
     const board = await this.prisma.board.findUnique({
       where: { id: boardId },
