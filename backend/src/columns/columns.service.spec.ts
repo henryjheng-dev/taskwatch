@@ -38,8 +38,8 @@ describe('ColumnsService', () => {
         update: jest.fn(),
         delete: jest.fn(),
       },
-      $transaction: jest.fn(async (callback: (client: any) => unknown) =>
-        callback(tx),
+      $transaction: jest.fn(
+        async (callback: (client: any) => unknown) => await callback(tx),
       ),
     };
     authz = {
