@@ -238,6 +238,7 @@ describe('BoardMembersService', () => {
       prisma.boardMember.create.mockRejectedValue(
         new Prisma.PrismaClientKnownRequestError('duplicate', {
           code: 'P2002',
+          clientVersion: 'test',
         }),
       );
 
