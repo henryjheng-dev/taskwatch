@@ -49,9 +49,6 @@ function onTaskSortStart() {
   snapshot = boardStore.takeSnapshot();
 }
 
-// 拖曳結束時，使用 newDraggableIndex 而非 newIndex。
-// newIndex 包含 VueDraggable 內所有 DOM 子元素，而 newDraggableIndex
-// 只計算符合 draggable 選擇器的卡片元素，排除其他元素（如 task-ghost）。
 async function onTaskSortEnd(evt: DraggableEvent<Task>) {
   if (evt.newDraggableIndex == null) return;
   const targetColumnId = Number(evt.to.dataset.columnId);
@@ -69,7 +66,6 @@ async function onTaskSortEnd(evt: DraggableEvent<Task>) {
     toast.error('移動卡片失敗');
   }
 }
-
 </script>
 
 <template>
@@ -87,10 +83,7 @@ async function onTaskSortEnd(evt: DraggableEvent<Task>) {
           {{ column.name }}
         </h3>
       </InlineEdit>
-      <h3
-        v-else
-        class="h-7 px-1.5 text-sm font-medium text-gray-900 leading-7 flex items-center"
-      >
+      <h3 v-else class="h-7 px-1.5 text-sm font-medium text-gray-900 leading-7 flex items-center">
         {{ column.name }}
       </h3>
       <span
@@ -116,13 +109,16 @@ async function onTaskSortEnd(evt: DraggableEvent<Task>) {
           </button>
         </template>
         <template #dropdown="{ close }">
-        <button
-          class="flex items-center gap-2 w-full px-3 py-2 text-sm text-red-600 hover:bg-gray-100 whitespace-nowrap"
-          @click="close(); showDeleteConfirm = true"
-        >
-          <Trash2 class="w-4 h-4" :stroke-width="1.5" />
-          刪除
-        </button>
+          <button
+            class="flex items-center gap-2 w-full px-3 py-2 text-sm text-red-600 hover:bg-gray-100 whitespace-nowrap"
+            @click="
+              close();
+              showDeleteConfirm = true;
+            "
+          >
+            <Trash2 class="w-4 h-4" :stroke-width="1.5" />
+            刪除
+          </button>
         </template>
       </BaseDropdown>
     </div>
@@ -134,11 +130,6 @@ async function onTaskSortEnd(evt: DraggableEvent<Task>) {
       @cancel="showDeleteConfirm = false"
     />
 
-    <!--
-      draggable="[data-task-id]": 只認卡片為可拖曳元素，排除 task-ghost 等非卡片元素。
-      :data-task-id 不是 TaskCard 的 prop，Vue 會 fallthrough 到 root div，
-      讓 SortableJS 能識別此元素為可拖曳項目，且不多產生 DOM 層級。
-    -->
     <VueDraggable
       v-model="columnTasks"
       group="tasks"

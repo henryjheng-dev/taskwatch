@@ -20,7 +20,6 @@ const inviting = ref(false);
 const selectedUser = ref<UserSearchResult | null>(null);
 const selectedRole = ref<BoardRole>('MEMBER');
 
-// 每次開啟 modal 都回到預設角色，避免殘留上一次的選擇
 watch(
   () => props.show,
   (show) => {
@@ -28,7 +27,6 @@ watch(
   },
 );
 
-// IME（注音/拼音）組字狀態：組字期間不可讓下拉選單攔截鍵盤
 const isComposing = ref(false);
 
 function onCompositionStart() {
@@ -39,11 +37,10 @@ function onCompositionEnd() {
   isComposing.value = false;
 }
 
-// ─── 邀請狀態提示（輸入匡下方顯示）────────────────────────────────
+// 邀請狀態提示（輸入匡下方顯示）
 const statusMessage = ref('');
 const statusType = ref<'success' | 'error'>('success');
 
-// ─── 搜尋邏輯（debounce + abort + loading）─────────────────────
 const { query, results, loading, reset } = useSearch<UserSearchResult>(
   async (q, signal) => {
     const res = await boardsApi.searchUsers(props.boardId, q, signal);
@@ -52,19 +49,16 @@ const { query, results, loading, reset } = useSearch<UserSearchResult>(
   { debounceMs: 200 },
 );
 
-// 搜尋框 ref：邀請成功後重新聚焦，方便連續邀請
 const inputRef = ref<HTMLInputElement | null>(null);
-// 下拉選單容器 ref，限縮 scrollIntoView 搜尋範圍，避免與全域其他元件撞名
 const listRef = ref<HTMLElement | null>(null);
 
 // 只有使用者手動編輯搜尋字串時，才取消目前的選取。
-// 程式呼叫 selectUser() 設定 query 不會觸發 input 事件，因此不會誤清選取。
 function handleQueryInput() {
   selectedUser.value = null;
   if (statusMessage.value) statusMessage.value = '';
 }
 
-// ─── 鍵盤導覽選中的索引（-1 = 無選中）────────────────────────────
+// 鍵盤導覽選中的索引（-1 = 無選中）
 const selectedIndex = ref(-1);
 
 // 搜尋結果更新時自動選中第一項
@@ -72,7 +66,6 @@ watch(results, (val) => {
   selectedIndex.value = val.length > 0 ? 0 : -1;
 });
 
-// ─── 鍵盤導覽處理 ──────────────────────────────────────────────
 // 鍵盤移動 selectedIndex 後，將選中的項目捲入可見範圍
 function scrollSelectedIntoView() {
   nextTick(() => {
@@ -82,8 +75,8 @@ function scrollSelectedIntoView() {
 }
 
 function handleKeydown(e: KeyboardEvent) {
-  // IME 組字中（注音/拼音選字）：不可攔截方向鍵與 Enter，否則會破壞選字
-  if (isComposing.value || e.isComposing || e.keyCode === 229) return;
+  // 組字中不可攔截方向鍵與 Enter，否則會破壞中文注音選字
+  if (isComposing.value || e.isComposing) return;
 
   if (results.value.length === 0) return;
 
@@ -114,7 +107,6 @@ function handleKeydown(e: KeyboardEvent) {
   }
 }
 
-// ─── 邀請按鈕點擊 ──────────────────────────────────────────────
 function inviteSelected() {
   if (selectedUser.value) invite(selectedUser.value);
 }
@@ -239,7 +231,7 @@ function handleClose() {
       </div>
       <!-- 邀請狀態提示 -->
       <p
-        v-if="statusMessage"
+        v-if="true"
         class="mt-1.5 text-xs text-center"
         :class="statusType === 'success' ? 'text-green-600' : 'text-red-600'"
       >

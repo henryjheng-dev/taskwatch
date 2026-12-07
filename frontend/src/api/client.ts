@@ -3,7 +3,7 @@ import type { Router } from 'vue-router';
 
 let routerInstance: Router | null = null;
 let accessToken: string | null = null;
-// 由外部注入：router 依賴 auth store，auth store 依賴 api，api 若再 import router 就會形成循環
+// 注入避免循環依賴：router → auth store，auth store → api，api → import router
 export function injectRouter(router: Router) {
   routerInstance = router;
 }

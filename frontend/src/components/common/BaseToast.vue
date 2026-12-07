@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import { X } from '@lucide/vue'
-import { useToastStore } from '../../stores/toast'
+import { X } from '@lucide/vue';
+import { useToastStore } from '../../stores/toast';
 
-const toastStore = useToastStore()
+const toastStore = useToastStore();
 
 const typeStyles: Record<string, string> = {
   success: 'bg-green-50 text-green-800 border-green-200',
   error: 'bg-red-50 text-red-800 border-red-200',
   warning: 'bg-yellow-50 text-yellow-800 border-yellow-200',
   info: 'bg-blue-50 text-blue-800 border-blue-200',
-}
+};
 </script>
 
 <template>
-  <div class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2">
+  <div class="fixed bottom-4 right-4 z-100 flex flex-col gap-2">
     <div
       v-for="toast in toastStore.toasts"
       :key="toast.id"
@@ -30,4 +30,3 @@ const typeStyles: Record<string, string> = {
     </div>
   </div>
 </template>
-
