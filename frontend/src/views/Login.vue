@@ -15,6 +15,7 @@ const toast = useToastStore();
 const email = ref('');
 const password = ref('');
 const loading = ref(false);
+const guestLoading = ref(false);
 const errors = ref<{ email?: string; password?: string }>({});
 
 function validate() {
@@ -44,6 +45,31 @@ async function handleLogin() {
     }
   } finally {
     loading.value = false;
+  }
+}
+
+async function handleGuestLogin() {
+  guestLoading.value = true;
+  try {
+    const id = crypto.randomUUID();
+    await authStore.register({
+      name: '訪客',
+      email: `guest-${id}@guest.taskwatch.local`,
+      password: crypto.randomUUID(),
+    });
+    toast.success('已進入訪客模式');
+    router.push('/boards');
+  } catch (err: any) {
+    const message = err.response?.data?.message;
+    if (Array.isArray(message)) {
+      toast.error(message.join(', '));
+    } else if (typeof message === 'string') {
+      toast.error(message);
+    } else {
+      toast.error('訪客登入失敗，請稍後再試');
+    }
+  } finally {
+    guestLoading.value = false;
   }
 }
 
@@ -107,6 +133,23 @@ async function handleGoogleLogin(credential: string) {
           登入
         </BaseButton>
       </form>
+
+      <!-- 訪客快速體驗 -->
+      <div class="space-y-2">
+        <BaseButton
+          variant="secondary"
+          size="lg"
+          :loading="guestLoading"
+          :disabled="loading"
+          class="w-full"
+          @click="handleGuestLogin"
+        >
+          以訪客身分快速體驗
+        </BaseButton>
+        <p class="text-xs text-gray-600 text-center">
+          免註冊，立即試用；訪客資料為臨時資料
+        </p>
+      </div>
 
       <!-- 分隔線 -->
       <div class="relative py-2">
