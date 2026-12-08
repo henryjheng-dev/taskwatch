@@ -11,9 +11,11 @@ import { REDIS_CLIENT } from './redis.constants';
       provide: REDIS_CLIENT,
       inject: [ConfigService],
       useFactory: (configService: ConfigService): Redis => {
+        const password = configService.get<string>('REDIS_PASSWORD');
         return new Redis({
           host: configService.getOrThrow<string>('REDIS_HOST'),
           port: configService.getOrThrow<number>('REDIS_PORT'),
+          ...(password ? { password } : {}),
           // 斷線自動重連，最多重試 3 次
           maxRetriesPerRequest: 3,
         });
