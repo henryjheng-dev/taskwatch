@@ -21,6 +21,7 @@ const BOARD_DETAIL_INCLUDE = {
   },
   boardMembers: {
     include: { user: { select: { id: true, name: true, email: true } } },
+    orderBy: { joinedAt: 'asc' },
   },
 } as const;
 

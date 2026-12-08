@@ -13,6 +13,10 @@ import { BoardsService } from './boards.service';
 import { AddMemberDto } from './dto/add-member.dto';
 import { UpdateMemberRoleDto } from './dto/update-member-role.dto';
 
+const MEMBER_USER_INCLUDE = {
+  user: { select: { id: true, name: true, email: true } },
+} as const;
+
 @Injectable()
 export class BoardMembersService {
   constructor(
@@ -29,9 +33,7 @@ export class BoardMembersService {
     );
     return this.prisma.boardMember.findMany({
       where: { boardId },
-      include: {
-        user: { select: { id: true, name: true, email: true } },
-      },
+      include: MEMBER_USER_INCLUDE,
       orderBy: { joinedAt: 'asc' },
     });
   }
@@ -104,6 +106,7 @@ export class BoardMembersService {
           userId: targetUser.id,
           role: dto.role ?? BoardRole.MEMBER,
         },
+        include: MEMBER_USER_INCLUDE,
       });
     } catch (error) {
       if (
@@ -151,6 +154,7 @@ export class BoardMembersService {
     return this.prisma.boardMember.update({
       where: { boardId_userId: { boardId, userId: targetUserId } },
       data: { role: dto.role },
+      include: MEMBER_USER_INCLUDE,
     });
   }
 

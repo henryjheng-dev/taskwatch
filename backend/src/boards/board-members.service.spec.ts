@@ -202,6 +202,9 @@ describe('BoardMembersService', () => {
           userId: 5,
           role: BoardRole.MEMBER,
         },
+        include: {
+          user: { select: { id: true, name: true, email: true } },
+        },
       });
     });
 
@@ -219,6 +222,9 @@ describe('BoardMembersService', () => {
           boardId: 10,
           userId: 5,
           role: BoardRole.GUEST,
+        },
+        include: {
+          user: { select: { id: true, name: true, email: true } },
         },
       });
     });
@@ -326,6 +332,9 @@ describe('BoardMembersService', () => {
       expect(prisma.boardMember.update).toHaveBeenCalledWith({
         where: { boardId_userId: { boardId: 10, userId: 5 } },
         data: { role: BoardRole.GUEST },
+        include: {
+          user: { select: { id: true, name: true, email: true } },
+        },
       });
     });
 

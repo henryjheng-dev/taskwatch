@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import type {
   Board,
   BoardListItem,
+  BoardMember,
   Task,
   Column,
   CreateTaskRequest,
@@ -43,6 +44,27 @@ export const useBoardStore = defineStore('board', () => {
     if (board.value && board.value.id === boardId) {
       board.value.archivedAt = res.data.archivedAt;
     }
+  }
+
+  // --- Member ---
+  function addMemberLocally(member: BoardMember) {
+    if (!board.value) return;
+    const exists = board.value.boardMembers.some((m) => m.id === member.id);
+    if (exists) return;
+    board.value.boardMembers.push(member);
+  }
+
+  function removeMemberLocally(memberId: number) {
+    if (!board.value) return;
+    board.value.boardMembers = board.value.boardMembers.filter(
+      (m) => m.id !== memberId,
+    );
+  }
+
+  function updateMemberRoleLocally(member: BoardMember) {
+    if (!board.value) return;
+    const idx = board.value.boardMembers.findIndex((m) => m.id === member.id);
+    if (idx !== -1) board.value.boardMembers[idx] = member;
   }
 
   // --- Column ---
@@ -138,6 +160,9 @@ export const useBoardStore = defineStore('board', () => {
     findTask,
     updateBoardLocally,
     archiveBoard,
+    addMemberLocally,
+    removeMemberLocally,
+    updateMemberRoleLocally,
     createTask,
     updateTask,
     deleteTask,

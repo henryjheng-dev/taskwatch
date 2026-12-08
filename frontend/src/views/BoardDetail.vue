@@ -420,7 +420,7 @@ function onColumnEscape(e: KeyboardEvent) {
         :show="showInviteMember"
         :board-id="boardId"
         @close="showInviteMember = false"
-        @invited="boardStore.fetchBoard(boardId)"
+        @invited="boardStore.addMemberLocally($event)"
       />
       <TaskDetailModal
         :show="selectedTaskId !== null"

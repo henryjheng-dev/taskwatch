@@ -36,10 +36,6 @@ export const boardsApi = {
     return api.delete(`/boards/${id}`);
   },
 
-  getMembers(boardId: number) {
-    return api.get<BoardMember[]>(`/boards/${boardId}/members`);
-  },
-
   addMember(boardId: number, data: AddMemberRequest) {
     return api.post<BoardMember>(`/boards/${boardId}/members`, data);
   },

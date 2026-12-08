@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, nextTick } from 'vue';
-import type { UserSearchResult, BoardRole } from '../../types';
+import type { UserSearchResult, BoardRole, BoardMember } from '../../types';
 import { boardsApi } from '../../api/boards';
 import { useSearch } from '../../composables/useSearch';
 import BaseModal from '../common/BaseModal.vue';
@@ -13,7 +13,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   close: [];
-  invited: [];
+  invited: [member: BoardMember];
 }>();
 
 const inviting = ref(false);
@@ -121,7 +121,7 @@ async function invite(user: UserSearchResult) {
   inviting.value = true;
   let succeeded = false;
   try {
-    await boardsApi.addMember(props.boardId, {
+    const res = await boardsApi.addMember(props.boardId, {
       query: user.email,
       role: selectedRole.value,
     });
@@ -132,7 +132,7 @@ async function invite(user: UserSearchResult) {
     results.value = [];
     selectedIndex.value = -1;
     selectedUser.value = null;
-    emit('invited');
+    emit('invited', res.data);
     succeeded = true;
   } catch {
     statusType.value = 'error';

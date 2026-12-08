@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, nextTick } from 'vue';
+import { ref, computed, nextTick } from 'vue';
 import type { BoardMember, BoardRole } from '../../types';
 import { boardsApi } from '../../api/boards';
+import { useBoardStore } from '../../stores/board';
 import BaseModal from '../common/BaseModal.vue';
 import ConfirmDialog from '../common/ConfirmDialog.vue';
 import { ChevronDown } from '@lucide/vue';
@@ -17,8 +18,8 @@ const emit = defineEmits<{
   close: [];
 }>();
 
-const members = ref<BoardMember[]>([]);
-const loading = ref(false);
+const boardStore = useBoardStore();
+const members = computed(() => boardStore.board?.boardMembers ?? []);
 
 const showRemoveConfirm = ref(false);
 const targetMember = ref<BoardMember | null>(null);
@@ -151,8 +152,10 @@ function handleRoleKeydown(e: KeyboardEvent) {
 async function changeRole(member: BoardMember, role: BoardRole) {
   closeDropdown();
   try {
-    await boardsApi.updateMemberRole(props.boardId, member.userId, { role });
-    member.role = role;
+    const res = await boardsApi.updateMemberRole(props.boardId, member.userId, {
+      role,
+    });
+    boardStore.updateMemberRoleLocally(res.data);
   } catch {
     // 錯誤由 axios interceptor 統一處理
   }
@@ -169,7 +172,7 @@ async function handleRemoveConfirm() {
   const member = targetMember.value;
   try {
     await boardsApi.removeMember(props.boardId, member.userId);
-    members.value = members.value.filter((m) => m.id !== member.id);
+    boardStore.removeMemberLocally(member.id);
   } catch {
     // error handled by axios interceptor
   } finally {
@@ -191,26 +194,11 @@ function handleClose() {
   }
   emit('close');
 }
-
-onMounted(async () => {
-  loading.value = true;
-  try {
-    const res = await boardsApi.getMembers(props.boardId);
-    members.value = res.data;
-  } catch {
-    members.value = [];
-  } finally {
-    loading.value = false;
-  }
-});
 </script>
 
 <template>
   <BaseModal :show="show" title="成員" max-width="max-w-lg" @close="handleClose">
-    <div v-if="loading" class="flex items-center justify-center py-8">
-      <span class="text-sm text-gray-600">載入中…</span>
-    </div>
-    <div v-else class="overflow-x-auto">
+    <div class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead>
           <tr class="bg-gray-100">
