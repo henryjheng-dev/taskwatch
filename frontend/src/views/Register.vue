@@ -58,7 +58,13 @@ async function handleRegister() {
       </div>
 
       <form class="space-y-5" @submit.prevent="handleRegister">
-        <BaseInput v-model="name" label="Name" placeholder="王小明" :error="errors.name" />
+        <BaseInput
+          v-model="name"
+          label="Name"
+          placeholder="王小明"
+          :error="errors.name"
+          focus-style="border-dark"
+        />
 
         <BaseInput
           v-model="email"
@@ -66,6 +72,7 @@ async function handleRegister() {
           label="Email"
           placeholder="user@example.com"
           :error="errors.email"
+          focus-style="border-dark"
         />
 
         <BaseInput
@@ -74,6 +81,7 @@ async function handleRegister() {
           label="Password"
           placeholder="********"
           :error="errors.password"
+          focus-style="border-dark"
         />
 
         <BaseButton type="submit" variant="primary" size="lg" :loading="loading" class="w-full">

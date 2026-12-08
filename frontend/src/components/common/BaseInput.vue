@@ -8,7 +8,7 @@ const props = withDefaults(defineProps<{
   error?: string
   disabled?: boolean
   label?: string
-  focusStyle?: 'ring' | 'border'
+  focusStyle?: 'ring' | 'border' | 'border-dark'
 }>(), {
   type: 'text',
   placeholder: '',
@@ -30,6 +30,12 @@ const stateClasses = computed(() => {
     return props.error
       ? 'border-red-400 focus:border-red-400'
       : 'border-black/8 hover:border-black/10 focus:border-black/20'
+  }
+
+  if (props.focusStyle === 'border-dark') {
+    return props.error
+      ? 'border-red-400 focus:border-red-400'
+      : 'border-black/8 hover:border-black/10 focus:border-black'
   }
 
   return props.error

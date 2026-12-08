@@ -91,6 +91,7 @@ async function handleGoogleLogin(credential: string) {
           label="Email"
           placeholder="user@example.com"
           :error="errors.email"
+          focus-style="border-dark"
         />
 
         <BaseInput
@@ -99,6 +100,7 @@ async function handleGoogleLogin(credential: string) {
           label="Password"
           placeholder="********"
           :error="errors.password"
+          focus-style="border-dark"
         />
 
         <BaseButton type="submit" variant="primary" size="lg" :loading="loading" class="w-full">
