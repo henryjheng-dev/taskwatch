@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { ref, computed, watch, onUnmounted, nextTick } from 'vue'
-import { useRouter } from 'vue-router'
-import { Search, LayoutDashboard, LoaderCircle } from '@lucide/vue'
-import { boardsApi } from '../../api/boards'
-import { useSearch } from '../../composables/useSearch'
-import type { BoardSearchResult } from '../../types'
-import BaseDropdown from './BaseDropdown.vue'
+import { ref, computed, watch, onUnmounted, nextTick } from 'vue';
+import { useRouter } from 'vue-router';
+import { Search, LayoutDashboard, LoaderCircle } from '@lucide/vue';
+import { boardsApi } from '../../api/boards';
+import { useSearch } from '../../composables/useSearch';
+import type { BoardSearchResult } from '../../types';
+import BaseDropdown from './BaseDropdown.vue';
 
-const router = useRouter()
+const router = useRouter();
 
-const isComposing = ref(false)
-const recentBoards = ref<BoardSearchResult[]>([])
-const inputRef = ref<HTMLInputElement | null>(null)
+const isComposing = ref(false);
+const recentBoards = ref<BoardSearchResult[]>([]);
+const inputRef = ref<HTMLInputElement | null>(null);
 
 // ─── 搜尋邏輯（debounce + abort + loading）─────────────────────
 const { query, results, loading, reset } = useSearch<BoardSearchResult>(
@@ -20,88 +20,87 @@ const { query, results, loading, reset } = useSearch<BoardSearchResult>(
     return res.data;
   },
   { debounceMs: 300 },
-)
+);
 
-const isSearching = computed(() => query.value.trim().length > 0)
+const isSearching = computed(() => query.value.trim().length > 0);
 
-// ─── 鍵盤導覽 ──────────────────────────────────────────────────
-const selectedIndex = ref(-1)
+// 鍵盤導覽
+const selectedIndex = ref(-1);
 
-// 結合 recent 與搜尋結果為可導覽項目（兩者互斥）
+// 呈現搜尋結果或是最近開啟的 Boards
 const navigableItems = computed(() => {
-  if (isSearching.value) return results.value
-  return recentBoards.value
-})
+  if (isSearching.value) return results.value;
+  return recentBoards.value;
+});
 
 watch(navigableItems, (val) => {
-  selectedIndex.value = val.length > 0 ? 0 : -1
-})
+  selectedIndex.value = val.length > 0 ? 0 : -1;
+});
 
 function handleKeydown(e: KeyboardEvent, close: () => void) {
   // IME 組字中（注音/拼音選字）：不可攔截方向鍵與 Enter，否則會破壞選字並清掉搜尋狀態
-  if (isComposing.value || e.isComposing || e.keyCode === 229) return
+  if (isComposing.value || e.isComposing) return;
 
-  const items = navigableItems.value
-  if (items.length === 0) return
+  const items = navigableItems.value;
+  if (items.length === 0) return;
 
   switch (e.key) {
     case 'ArrowDown':
-      e.preventDefault()
-      selectedIndex.value = (selectedIndex.value + 1) % items.length
-      break
+      e.preventDefault();
+      selectedIndex.value = (selectedIndex.value + 1) % items.length;
+      break;
     case 'ArrowUp':
-      e.preventDefault()
-      selectedIndex.value =
-        (selectedIndex.value - 1 + items.length) % items.length
-      break
+      e.preventDefault();
+      selectedIndex.value = (selectedIndex.value - 1 + items.length) % items.length;
+      break;
     case 'Enter':
-      e.preventDefault()
+      e.preventDefault();
       if (selectedIndex.value >= 0 && selectedIndex.value < items.length) {
-        selectBoard(items[selectedIndex.value].id, close)
+        selectBoard(items[selectedIndex.value].id, close);
       }
-      break
+      break;
   }
 }
 
 async function loadRecent() {
   try {
-    const res = await boardsApi.findRecent()
-    recentBoards.value = res.data
+    const res = await boardsApi.findRecent();
+    recentBoards.value = res.data;
   } catch {
-    recentBoards.value = []
+    recentBoards.value = [];
   }
 }
 
-// ─── IME 輸入法（注音等）處理 ──────────────────────────────────
+// 用於IME 輸入法（注音等）的 flag
 function onCompositionStart() {
-  isComposing.value = true
+  isComposing.value = true;
 }
 
 function onCompositionEnd(e: CompositionEvent) {
-  isComposing.value = false
+  isComposing.value = false;
   // 注音打完才觸發搜尋
-  query.value = (e.target as HTMLInputElement).value
+  query.value = (e.target as HTMLInputElement).value;
 }
 
 function onInput(e: Event) {
-  if (isComposing.value) return
-  query.value = (e.target as HTMLInputElement).value
+  if (isComposing.value) return;
+  query.value = (e.target as HTMLInputElement).value;
 }
 
 function handleOpen() {
-  loadRecent()
-  nextTick(() => inputRef.value?.focus())
+  loadRecent();
+  nextTick(() => inputRef.value?.focus());
 }
 
 function selectBoard(boardId: number, close: () => void) {
-  close()
-  reset()
-  router.push(`/boards/${boardId}`)
+  close();
+  reset();
+  router.push(`/boards/${boardId}`);
 }
 
 onUnmounted(() => {
-  reset()
-})
+  reset();
+});
 </script>
 
 <template>
@@ -145,12 +144,17 @@ onUnmounted(() => {
             @mouseenter="selectedIndex = i"
             @click="selectBoard(board.id, close)"
           >
-            <span class="w-6 h-6 rounded-sm bg-black/5 flex items-center justify-center text-xs shrink-0">
+            <span
+              class="w-6 h-6 rounded-sm bg-black/5 flex items-center justify-center text-xs shrink-0"
+            >
               <LayoutDashboard class="w-4 h-4 text-gray-700" />
             </span>
             <span class="truncate">{{ board.name }}</span>
           </button>
-          <p v-if="recentBoards.length === 0" class="px-4 py-3 text-xs font-light leading-relaxed text-slate-500 text-center">
+          <p
+            v-if="recentBoards.length === 0"
+            class="px-4 py-3 text-xs font-light leading-relaxed text-slate-500 text-center"
+          >
             尚無最近更新的看板
           </p>
         </div>
@@ -174,7 +178,9 @@ onUnmounted(() => {
               @mouseenter="selectedIndex = i"
               @click="selectBoard(board.id, close)"
             >
-              <span class="w-6 h-6 rounded-sm bg-black/5 flex items-center justify-center text-xs shrink-0">
+              <span
+                class="w-6 h-6 rounded-sm bg-black/5 flex items-center justify-center text-xs shrink-0"
+              >
                 <LayoutDashboard class="w-4 h-4 text-gray-700" />
               </span>
               <span class="truncate">{{ board.name }}</span>
@@ -182,7 +188,10 @@ onUnmounted(() => {
           </template>
 
           <!-- Empty -->
-          <p v-else class="flex h-full items-center justify-center px-4 text-xs font-light leading-relaxed text-slate-500 text-center">
+          <p
+            v-else
+            class="flex h-full items-center justify-center px-4 text-xs font-light leading-relaxed text-slate-500 text-center"
+          >
             未找到對應的搜尋結果。
           </p>
         </div>

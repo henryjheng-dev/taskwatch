@@ -85,7 +85,6 @@ function handleCloseTaskDetail() {
 }
 
 onMounted(async () => {
-  // 初次進入看板時，清空殘留資料並載入看板
   boardStore.$reset();
   try {
     await boardStore.fetchBoard(boardId.value);
@@ -94,9 +93,6 @@ onMounted(async () => {
   }
 });
 
-// 監聽路由 id 變化，處理「從一個看板切換到另一個看板」的情況
-// Vue 會複用同一個元件（/boards/:id），onMounted 不會再次執行
-// 所以需要用 watch 在 id 改變時重新 fetch
 watch(boardId, async (newId) => {
   boardStore.$reset();
   try {
@@ -106,7 +102,6 @@ watch(boardId, async (newId) => {
   }
 });
 
-// 離開頁面時主動清除看板資料，不佔用記憶體
 onUnmounted(() => {
   boardStore.$reset();
 });
@@ -191,7 +186,7 @@ async function handleAddColumn() {
   }
 }
 
-// ─── 新增欄位輸入框：IME 組字期間不攔截 Enter／Escape ──────────────
+// 新增欄位輸入框：IME 組字期間不攔截 Enter／Escape 
 function onColumnCompositionStart() {
   isColumnInputComposing.value = true;
 }

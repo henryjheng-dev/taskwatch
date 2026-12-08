@@ -75,7 +75,7 @@ function scrollSelectedIntoView() {
 }
 
 function handleKeydown(e: KeyboardEvent) {
-  // 組字中不可攔截方向鍵與 Enter，否則會破壞中文注音選字
+  // 組字中不可攔截方向鍵與 Enter，避免破壞中文注音選字
   if (isComposing.value || e.isComposing) return;
 
   if (results.value.length === 0) return;
@@ -140,7 +140,6 @@ async function invite(user: UserSearchResult) {
   } finally {
     inviting.value = false;
     // 成功後把焦點放回搜尋框，讓使用者可以直接輸入下一個人
-    // nextTick：等 :disabled 的 DOM 更新完成後再 focus，否則會聚焦失敗
     if (succeeded) nextTick(() => inputRef.value?.focus());
   }
 }
