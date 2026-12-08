@@ -95,6 +95,12 @@ async function handleRegister() {
           登入
         </router-link>
       </p>
+
+      <p class="text-xs text-gray-500 text-center">
+        <a href="/privacy.html" class="hover:underline">隱私權政策</a>
+        <span class="mx-1">·</span>
+        <a href="/terms.html" class="hover:underline">服務條款</a>
+      </p>
     </div>
   </AuthLayout>
 </template>
