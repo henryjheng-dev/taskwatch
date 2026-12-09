@@ -5,7 +5,7 @@ import logo from '../../assets/logo.jpg';
 
 <template>
   <header
-    class="sticky top-0 z-10 h-16 bg-white border-b border-black/8 flex items-center justify-between px-6 shrink-0"
+    class="sticky top-0 z-10 h-16 bg-white border-b border-black/15 flex items-center justify-between px-6 shrink-0"
   >
     <router-link to="/boards" class="flex items-center gap-2">
       <img :src="logo" alt="TaskWatch" class="h-8 rounded-lg" />

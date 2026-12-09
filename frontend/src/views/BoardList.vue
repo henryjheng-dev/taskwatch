@@ -132,14 +132,14 @@ async function handleAiGenerate(prompt: string) {
         v-else-if="boards.length === 0"
         class="text-xs font-light leading-relaxed text-slate-500"
       >
-        No boards yet. Create one to get started.
+        目前沒有看板，請建立一個新的看板。
       </div>
 
       <div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div
           v-for="board in boards"
           :key="board.id"
-          class="bg-white rounded-sm border border-black/8 p-4 cursor-pointer hover:border-black/16 transition-colors"
+          class="bg-white rounded-sm border border-black/20 p-4 cursor-pointer shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:border-black/16 transition-colors"
           @click="router.push(`/boards/${board.id}`)"
         >
           <h3 class="text-base font-medium text-gray-1000">{{ board.name }}</h3>
