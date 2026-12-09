@@ -33,6 +33,7 @@ export class TasksController {
     return this.tasksService.create(boardId, columnId, req.user.id, dto);
   }
 
+  @Patch('tasks/:id')
   update(
     @Req() req: AuthRequest,
     @Param('id', ParseIntPipe) id: number,
