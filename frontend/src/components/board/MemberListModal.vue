@@ -6,6 +6,7 @@ import { useBoardStore } from '../../stores/board';
 import BaseModal from '../common/BaseModal.vue';
 import ConfirmDialog from '../common/ConfirmDialog.vue';
 import { ChevronDown } from '@lucide/vue';
+import { formatUserEmail } from '../../utils/user';
 
 const props = defineProps<{
   show: boolean;
@@ -214,7 +215,9 @@ function handleClose() {
             class="border-b border-black/8 last:border-0"
           >
             <td class="py-2.5 pl-4 pr-4 text-gray-900">{{ member.user.name }}</td>
-            <td class="py-2.5 pr-4 text-gray-900">{{ member.user.email }}</td>
+            <td class="py-2.5 pr-4 text-gray-900">
+              <span :title="member.user.email">{{ formatUserEmail(member.user.email) }}</span>
+            </td>
             <td class="py-2.5 pr-2 text-gray-900">
               <!-- 可編輯 → 顯示可點擊的按鈕 + 下拉箭頭 -->
               <button

@@ -17,6 +17,9 @@ const MEMBER_USER_INCLUDE = {
   user: { select: { id: true, name: true, email: true } },
 } as const;
 
+/** 訪客帳號不列入邀請搜 */
+const GUEST_EMAIL_SUFFIX = '@guest.taskwatch.local';
+
 @Injectable()
 export class BoardMembersService {
   constructor(
@@ -64,6 +67,7 @@ export class BoardMembersService {
             ],
           },
           { id: { notIn: memberIds.map((m) => m.userId) } },
+          { email: { not: { endsWith: GUEST_EMAIL_SUFFIX } } },
         ],
       },
       select: { id: true, name: true, email: true },

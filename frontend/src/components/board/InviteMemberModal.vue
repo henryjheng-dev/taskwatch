@@ -5,6 +5,7 @@ import { boardsApi } from '../../api/boards';
 import { useSearch } from '../../composables/useSearch';
 import BaseModal from '../common/BaseModal.vue';
 import BaseButton from '../common/BaseButton.vue';
+import { formatUserEmail } from '../../utils/user';
 
 const props = defineProps<{
   show: boolean;
@@ -204,7 +205,9 @@ function handleClose() {
                 @click="selectUser(user)"
               >
                 <span class="font-medium">{{ user.name }}</span>
-                <span class="ml-2 text-gray-700">{{ user.email }}</span>
+                <span class="ml-2 text-gray-700" :title="user.email">{{
+                  formatUserEmail(user.email)
+                }}</span>
               </button>
             </div>
           </div>

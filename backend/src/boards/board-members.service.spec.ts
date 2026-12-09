@@ -127,7 +127,7 @@ describe('BoardMembersService', () => {
       expect(prisma.user.findMany).not.toHaveBeenCalled();
     });
 
-    it('trim 關鍵字並排除現有成員', async () => {
+    it('trim 關鍵字並排除現有成員與訪客帳號', async () => {
       prisma.boardMember.findMany.mockResolvedValue([
         { userId: 2 },
         { userId: 3 },
@@ -152,6 +152,7 @@ describe('BoardMembersService', () => {
               ],
             },
             { id: { notIn: [2, 3] } },
+            { email: { not: { endsWith: '@guest.taskwatch.local' } } },
           ],
         },
         select: { id: true, name: true, email: true },
