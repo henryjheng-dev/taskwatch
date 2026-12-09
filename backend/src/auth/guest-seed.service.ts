@@ -39,7 +39,7 @@ const SAMPLE_COLUMNS: SampleColumn[] = [
     tasks: [
       {
         title: '建立你的第一個任務',
-        description: '點擊右上角的「新增任務」，建立一個屬於你的任務。',
+        description: '點擊右上角的「建立看板」，建立一個屬於你的任務看板。',
         priority: Priority.HIGH,
         dueInDays: 2,
       },
@@ -48,13 +48,6 @@ const SAMPLE_COLUMNS: SampleColumn[] = [
         description: '把這張卡片拖到「進行中」，看看看板如何運作。',
         priority: Priority.MEDIUM,
         dueInDays: 3,
-      },
-      {
-        title: '用 AI 生成下一個看板',
-        description:
-          '回到 『我的看板』，點擊 AI 按鈕，輸入一句話就能生成看板。每位訪客每天有 5 次額度。',
-        priority: Priority.LOW,
-        dueInDays: 7,
       },
     ],
   },
@@ -78,9 +71,11 @@ const SAMPLE_COLUMNS: SampleColumn[] = [
         priority: Priority.LOW,
       },
       {
-        title: '了解訪客模式',
-        description: '訪客資料為臨時資料，需要長期保存請註冊正式帳號。',
+        title: '用 AI 生成下一個看板',
+        description:
+          '回到 『我的看板』，點擊『AI 生成 』按鈕，輸入一句話就能生成看板。每位訪客每天有 5 次額度。',
         priority: Priority.LOW,
+        dueInDays: 7,
       },
     ],
   },
