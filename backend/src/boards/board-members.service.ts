@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { BoardRole, Prisma } from '@/generated/prisma/client';
+import { AuthProvider, BoardRole, Prisma } from '@/generated/prisma/client';
 import { AuthorizationService } from '../common/authz/authorization.service';
 import { Permission } from '../common/authz/permission.enum';
 import { BoardsService } from './boards.service';
@@ -68,6 +68,7 @@ export class BoardMembersService {
           },
           { id: { notIn: memberIds.map((m) => m.userId) } },
           { email: { not: { endsWith: GUEST_EMAIL_SUFFIX } } },
+          { authProvider: { not: AuthProvider.GOOGLE } },
         ],
       },
       select: { id: true, name: true, email: true },
