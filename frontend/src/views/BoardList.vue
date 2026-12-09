@@ -112,11 +112,11 @@ async function handleAiGenerate(prompt: string) {
 
     <main class="max-w-5xl mx-auto px-6 py-10">
       <div class="flex items-center justify-between mb-8">
-        <h2 class="text-2xl font-bold tracking-tight text-gray-1000">My Boards</h2>
+        <h2 class="text-2xl font-bold tracking-tight text-gray-1000">我的看板</h2>
         <div class="flex items-center gap-3">
           <AiGenerateButton :remaining="usage?.remaining" @click="openAiModal" />
           <BaseButton variant="primary" size="sm" @click="showCreateModal = true">
-            New Board
+            建立看板
           </BaseButton>
         </div>
       </div>

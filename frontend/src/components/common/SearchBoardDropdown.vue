@@ -131,9 +131,7 @@ onUnmounted(() => {
 
         <!-- Recent Boards -->
         <div v-if="!isSearching" class="py-2 h-48 overflow-y-auto">
-          <p class="px-4 py-1 text-[13px] font-light leading-relaxed text-gray-600">
-            最近更新的面板
-          </p>
+          <p class="px-4 py-1 text-[13px] font-sm leading-relaxed text-gray-800">最近更新的面板</p>
           <button
             v-for="(board, i) in recentBoards"
             :key="board.id"
