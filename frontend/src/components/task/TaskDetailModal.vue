@@ -27,6 +27,12 @@ const inputBaseClass =
 
 const readonlyDisplayClass = 'w-full min-h-10 py-2 text-sm leading-relaxed text-gray-900';
 
+const PRIORITY_LABELS: Record<Priority, string> = {
+  LOW: '低',
+  MEDIUM: '中',
+  HIGH: '高',
+};
+
 const dividerClass = 'h-px bg-black/8 border-0';
 
 const title = ref('');
@@ -40,14 +46,21 @@ const editing = ref(false);
 const showDiscardConfirm = ref(false);
 const showDeleteConfirm = ref(false);
 
-const original = ref<{ title: string; description: string; priority: Priority; dueDate: string } | null>(null);
+const original = ref<{
+  title: string;
+  description: string;
+  priority: Priority;
+  dueDate: string;
+} | null>(null);
 
 function isDirty(): boolean {
   if (!original.value) return false;
-  return title.value !== original.value.title
-    || description.value !== original.value.description
-    || priority.value !== original.value.priority
-    || dueDate.value !== original.value.dueDate;
+  return (
+    title.value !== original.value.title ||
+    description.value !== original.value.description ||
+    priority.value !== original.value.priority ||
+    dueDate.value !== original.value.dueDate
+  );
 }
 
 function saveOriginal() {
@@ -90,7 +103,7 @@ watch(
 
 async function handleSave() {
   if (!title.value.trim()) {
-    error.value = 'Title is required';
+    error.value = '請輸入標題';
     return;
   }
   if (!props.task) return;
@@ -134,18 +147,24 @@ async function confirmDelete() {
 </script>
 
 <template>
-  <BaseModal :show="show" title="Task" max-width="max-w-md" :hide-close="editing" @close="handleCloseAttempt">
+  <BaseModal
+    :show="show"
+    title="任務"
+    max-width="max-w-md"
+    :hide-close="editing"
+    @close="handleCloseAttempt"
+  >
     <div v-if="task" class="space-y-4">
       <div class="space-y-1">
         <div class="flex items-center justify-between">
-          <label :class="labelClass">Title</label>
+          <label :class="labelClass">標題</label>
           <button
             v-if="!readonly"
             type="button"
             class="text-xs text-blue-700 hover:text-blue-800 font-medium transition-colors"
             @click="editing = !editing"
           >
-            {{ editing ? 'Done' : 'Edit' }}
+            {{ editing ? '完成' : '編輯' }}
           </button>
         </div>
         <div v-if="!editing" :class="readonlyDisplayClass">
@@ -162,15 +181,15 @@ async function confirmDelete() {
       <hr v-if="!editing" :class="dividerClass" />
 
       <div class="space-y-1">
-        <label :class="labelClass">Description</label>
+        <label :class="labelClass">任務描述</label>
         <div
           v-if="!editing"
           class="editor py-2 text-sm font-md leading-relaxed text-gray-900 min-h-48 cursor-default"
         >
-          <div v-if="description" class="text-sm leading-relaxed whitespace-pre-wrap">{{ description }}</div>
-          <span v-else class="text-sm font-light leading-relaxed text-slate-500"
-            >No description</span
-          >
+          <div v-if="description" class="text-sm leading-relaxed whitespace-pre-wrap">
+            {{ description }}
+          </div>
+          <span v-else class="text-sm font-light leading-relaxed text-slate-500">目前尚無內容</span>
         </div>
         <textarea
           v-else
@@ -182,20 +201,20 @@ async function confirmDelete() {
 
       <div class="flex gap-4">
         <div class="flex-1 space-y-1">
-          <label :class="labelClass">Priority</label>
+          <label :class="labelClass">優先程度</label>
           <div v-if="!editing" :class="readonlyDisplayClass">
-            {{ priority.toLowerCase() }}
+            {{ PRIORITY_LABELS[priority] }}
           </div>
           <select v-else v-model="priority" :class="inputBaseClass">
-            <option value="LOW">Low</option>
-            <option value="MEDIUM">Medium</option>
-            <option value="HIGH">High</option>
+            <option value="LOW">低</option>
+            <option value="MEDIUM">中</option>
+            <option value="HIGH">高</option>
           </select>
         </div>
         <div class="flex-1 space-y-1">
-          <label :class="labelClass">Due date</label>
+          <label :class="labelClass">到期日</label>
           <div v-if="!editing" :class="[readonlyDisplayClass, { 'text-gray-600': !dueDate }]">
-            {{ dueDate || 'Not set' }}
+            {{ dueDate || '尚未設定' }}
           </div>
           <input v-else v-model="dueDate" type="date" :class="inputBaseClass" />
         </div>
@@ -203,9 +222,9 @@ async function confirmDelete() {
       <hr v-if="!editing" :class="dividerClass" />
 
       <div v-if="task.createdAt" class="text-xs font-light leading-relaxed text-slate-500">
-        Created
+        建立於
         {{
-          new Date(task.createdAt).toLocaleDateString('en-US', {
+          new Date(task.createdAt).toLocaleDateString('zh-TW', {
             month: 'short',
             day: 'numeric',
             year: 'numeric',
@@ -221,11 +240,11 @@ async function confirmDelete() {
           :loading="deleting"
           @click="handleDelete"
         >
-          Delete
+          刪除
         </BaseButton>
         <div class="flex gap-3 ml-auto">
-          <BaseButton variant="tertiary" @click="handleCloseAttempt">Cancel</BaseButton>
-          <BaseButton variant="primary" :loading="saving" @click="handleSave">Save</BaseButton>
+          <BaseButton variant="tertiary" @click="handleCloseAttempt">取消</BaseButton>
+          <BaseButton variant="primary" :loading="saving" @click="handleSave">儲存</BaseButton>
         </div>
       </div>
     </div>
@@ -249,5 +268,3 @@ async function confirmDelete() {
     @cancel="showDeleteConfirm = false"
   />
 </template>
-
-

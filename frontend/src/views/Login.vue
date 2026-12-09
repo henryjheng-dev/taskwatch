@@ -34,7 +34,7 @@ async function handleLogin() {
   try {
     await authStore.login({ email: email.value, password: password.value });
     router.push('/boards');
-  } catch (err: any) {   
+  } catch (err: any) {
     const message = err.response?.data?.message;
     if (Array.isArray(message)) {
       toast.error(message.join(', '));
@@ -146,9 +146,7 @@ async function handleGoogleLogin(credential: string) {
         >
           以訪客身分快速體驗
         </BaseButton>
-        <p class="text-xs text-gray-600 text-center">
-          免註冊，立即試用；訪客資料為臨時資料
-        </p>
+        <p class="text-xs text-gray-700 text-center">免註冊，立即試用；訪客資料為臨時資料</p>
       </div>
 
       <!-- 分隔線 -->
@@ -172,7 +170,7 @@ async function handleGoogleLogin(credential: string) {
         </router-link>
       </p>
 
-      <p class="text-xs text-gray-500 text-center">
+      <p class="text-xs text-gray-600 text-center">
         <a href="/privacy.html" class="hover:underline">隱私權政策</a>
         <span class="mx-1">·</span>
         <a href="/terms.html" class="hover:underline">服務條款</a>

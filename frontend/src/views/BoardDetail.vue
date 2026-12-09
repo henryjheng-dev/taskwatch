@@ -186,7 +186,7 @@ async function handleAddColumn() {
   }
 }
 
-// 新增欄位輸入框：IME 組字期間不攔截 Enter／Escape 
+// 新增欄位輸入框：IME 組字期間不攔截 Enter／Escape
 function onColumnCompositionStart() {
   isColumnInputComposing.value = true;
 }
@@ -241,7 +241,7 @@ function onColumnEscape(e: KeyboardEvent) {
             class="text-2xl font-bold tracking-tight text-gray-1000 leading-8"
             style="letter-spacing: -0.96px"
           >
-            {{ boardStore.board?.name || 'New Document' }}
+            {{ boardStore.board?.name || '未命名看板' }}
           </h1>
         </InlineEdit>
         <h1
@@ -249,7 +249,7 @@ function onColumnEscape(e: KeyboardEvent) {
           class="text-2xl font-bold tracking-tight text-gray-1000 leading-8"
           style="letter-spacing: -0.96px"
         >
-          {{ boardStore.board?.name || 'New Document' }}
+          {{ boardStore.board?.name || '未命名看板' }}
         </h1>
 
         <div class="flex items-center gap-1">
@@ -353,8 +353,8 @@ function onColumnEscape(e: KeyboardEvent) {
           <div class="flex items-center gap-2">
             <input
               v-model="newColumnName"
-              placeholder="+ Add column"
-              class="w-full h-8 px-2 bg-transparent text-sm text-gray-900 rounded-sm border border-dashed border-black/8 placeholder:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-1000 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-200"
+              placeholder="+ 新增欄位"
+              class="w-full h-8 px-2 bg-transparent text-sm text-gray-900 rounded-sm border border-dashed border-black/20 placeholder:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-1000 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-200"
               @compositionstart="onColumnCompositionStart"
               @compositionend="onColumnCompositionEnd"
               @keydown.enter="onColumnEnter"

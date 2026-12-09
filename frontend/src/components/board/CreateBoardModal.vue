@@ -53,19 +53,19 @@ function handleClose() {
 </script>
 
 <template>
-  <BaseModal :show="show" title="Create Board" max-width="max-w-sm" @close="handleClose">
+  <BaseModal :show="show" title="建立看板" max-width="max-w-sm" @close="handleClose">
     <div class="space-y-5">
       <BaseInput
         v-model="name"
-        label="Board name"
-        placeholder="My new project"
+        label="看板名稱"
+        placeholder="我的新專案"
         :error="error"
         focus-style="border"
       />
 
       <div class="flex justify-end gap-3">
-        <BaseButton variant="tertiary" @click="handleClose">Cancel</BaseButton>
-        <BaseButton variant="primary" :loading="loading" @click="handleCreate">Create</BaseButton>
+        <BaseButton variant="tertiary" @click="handleClose">取消</BaseButton>
+        <BaseButton variant="primary" :loading="loading" @click="handleCreate">建立</BaseButton>
       </div>
     </div>
   </BaseModal>

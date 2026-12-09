@@ -14,6 +14,12 @@ const plainDescription = computed(() => {
   if (!props.task.description) return '';
   return props.task.description.replace(/<[^>]*>/g, '').trim();
 });
+
+const PRIORITY_LABELS: Record<Task['priority'], string> = {
+  LOW: '低',
+  MEDIUM: '中',
+  HIGH: '高',
+};
 </script>
 
 <template>
@@ -31,14 +37,14 @@ const plainDescription = computed(() => {
     </p>
     <div class="mt-auto flex items-center justify-between gap-2">
       <p v-if="task.dueDate" class="text-[13px] font-light leading-relaxed text-slate-950 truncate">
-        Due
         {{
-          new Date(task.dueDate).toLocaleDateString('en-US', {
+          new Date(task.dueDate).toLocaleDateString('zh-TW', {
             day: 'numeric',
             month: 'short',
             year: 'numeric',
           })
         }}
+        到期
       </p>
       <span
         v-if="task.priority"
@@ -49,7 +55,7 @@ const plainDescription = computed(() => {
           'bg-rose-400': task.priority === 'HIGH',
         }"
       >
-        {{ task.priority.charAt(0) + task.priority.slice(1).toLowerCase() }}
+        {{ PRIORITY_LABELS[task.priority] }}
       </span>
     </div>
   </div>

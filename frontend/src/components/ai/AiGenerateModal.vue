@@ -32,7 +32,7 @@ function handleClose() {
 </script>
 
 <template>
-  <BaseModal :show="show" title="Generate Board with AI" max-width="max-w-md" @close="handleClose">
+  <BaseModal :show="show" title="AI 生成看板" max-width="max-w-md" @close="handleClose">
     <div class="space-y-4">
       <p class="text-xs font-light leading-relaxed text-slate-500">
         請描述一段你目前的專案內容，AI 將會為你生成專屬的看板
@@ -48,8 +48,7 @@ function handleClose() {
         />
         <div class="flex justify-between text-xs font-light leading-relaxed text-slate-500">
           <span v-if="remaining !== undefined">
-            {{ remaining }}<template v-if="limit !== undefined"> / {{ limit }}</template> remaining
-            today
+            今日剩餘 {{ remaining }}<template v-if="limit !== undefined"> / {{ limit }}</template> 次
           </span>
           <span>{{ prompt.length }} / {{ MAX_LENGTH }}</span>
         </div>
@@ -60,14 +59,14 @@ function handleClose() {
       </p>
 
       <div class="flex justify-end gap-3 pt-2">
-        <BaseButton variant="tertiary" @click="handleClose">Cancel</BaseButton>
+        <BaseButton variant="tertiary" @click="handleClose">取消</BaseButton>
         <BaseButton
           variant="primary"
           :disabled="!prompt.trim()"
           :loading="loading"
           @click="handleSubmit"
         >
-          Generate
+          生成
         </BaseButton>
       </div>
     </div>

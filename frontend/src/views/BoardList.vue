@@ -143,8 +143,8 @@ async function handleAiGenerate(prompt: string) {
           @click="router.push(`/boards/${board.id}`)"
         >
           <h3 class="text-base font-medium text-gray-1000">{{ board.name }}</h3>
-          <p class="mt-1 text-sm font-light leading-relaxed text-slate-500">
-            {{ board._count.columns }} columns · {{ board._count.boardMembers }} members
+          <p class="mt-1 text-sm font-medium leading-relaxed text-gray-700">
+            {{ board._count.columns }} 個欄位 · {{ board._count.boardMembers }} 位成員
           </p>
         </div>
       </div>
