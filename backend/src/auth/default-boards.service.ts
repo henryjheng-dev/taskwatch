@@ -2,16 +2,6 @@ import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { BoardRole, Priority } from '@/generated/prisma/client';
 
-const GUEST_EMAIL_SUFFIX = '@guest.taskwatch.local';
-
-/**
- * 訪客帳號的 Email 固定由前端產生為 guest-<uuid>@guest.taskwatch.local。
- * 透過 Email 網域判斷，不需要額外的資料庫欄位。
- */
-export function isGuestEmail(email: string): boolean {
-  return email.toLowerCase().endsWith(GUEST_EMAIL_SUFFIX);
-}
-
 function daysFromNow(days: number): Date {
   const date = new Date();
   date.setHours(0, 0, 0, 0);
@@ -36,7 +26,7 @@ interface SampleBoard {
   columns: SampleColumn[];
 }
 
-const SAMPLE_BOARDS: SampleBoard[] = [
+const DEFAULT_BOARDS: SampleBoard[] = [
   {
     name: '美式炸雞製作流程專案',
     columns: [
@@ -226,7 +216,7 @@ const SAMPLE_BOARDS: SampleBoard[] = [
           {
             title: '用 AI 生成下一個看板',
             description:
-              '回到 『我的看板』，點擊『AI 生成 』按鈕，輸入一句話就能生成看板。每位訪客每天有 5 次額度。',
+              '回到 『我的看板』，點擊『AI 生成 』按鈕，輸入一句話就能生成看板。每位使用者每天有 5 次額度。',
             priority: Priority.LOW,
             dueInDays: 7,
           },
@@ -265,19 +255,19 @@ function boardCreateData(userId: number, board: SampleBoard) {
 }
 
 @Injectable()
-export class GuestSeedService {
-  private readonly logger = new Logger(GuestSeedService.name);
+export class DefaultBoardsService {
+  private readonly logger = new Logger(DefaultBoardsService.name);
 
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * 訪客模式自動建立任務範例看板。
-   * 失敗時只記錄 log，不讓訪客登入流程失敗。
+   * 新使用者建立預設看板。
+   * 失敗時只記錄 log，不讓註冊或登入流程失敗。
    */
-  async seed(userId: number): Promise<number | null> {
+  async createForUser(userId: number): Promise<number | null> {
     try {
       const boards = await this.prisma.$transaction(
-        SAMPLE_BOARDS.map((board) =>
+        DEFAULT_BOARDS.map((board) =>
           this.prisma.board.create({
             data: boardCreateData(userId, board),
             select: { id: true },
@@ -285,11 +275,11 @@ export class GuestSeedService {
         ),
       );
 
-      this.logger.log(`已為訪客 ${userId} 建立 ${boards.length} 個範例看板`);
+      this.logger.log(`已為使用者 ${userId} 建立 ${boards.length} 個預設看板`);
       return boards[0]?.id ?? null;
     } catch (error) {
       this.logger.error(
-        `訪客 ${userId} 的範例看板建立失敗`,
+        `使用者 ${userId} 的預設看板建立失敗`,
         error instanceof Error ? error.stack : String(error),
       );
       return null;

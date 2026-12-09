@@ -1,4 +1,4 @@
-import { GuestSeedService, isGuestEmail } from './guest-seed.service';
+import { DefaultBoardsService } from './default-boards.service';
 import type { PrismaService } from '../prisma/prisma.service';
 
 jest.mock(
@@ -14,7 +14,7 @@ jest.mock('../prisma/prisma.service', () => ({
   PrismaService: class PrismaService {},
 }));
 
-describe('GuestSeedService', () => {
+describe('DefaultBoardsService', () => {
   const boardCreate = jest.fn();
   const transaction = jest.fn((operations: Promise<unknown>[]) =>
     Promise.all(operations),
@@ -24,26 +24,37 @@ describe('GuestSeedService', () => {
     $transaction: transaction,
   } as unknown as PrismaService;
 
-  const service = new GuestSeedService(prisma);
+  const service = new DefaultBoardsService(prisma);
+
+  interface BoardData {
+    name: string;
+    ownerId: number;
+    boardMembers: { create: { userId: number; role: string } };
+    columns: {
+      create: Array<{ tasks: { create: Array<Record<string, unknown>> } }>;
+    };
+  }
+
+  function getBoardData(name: string): BoardData {
+    const call = boardCreate.mock.calls.find(
+      ([args]) => args.data.name === name,
+    );
+    if (!call) throw new Error(`找不到看板 ${name}`);
+    return call[0].data as BoardData;
+  }
 
   beforeEach(() => {
     boardCreate.mockReset();
     transaction.mockClear();
   });
 
-  it('正確辨識訪客 Email', () => {
-    expect(isGuestEmail('guest-123@guest.taskwatch.local')).toBe(true);
-    expect(isGuestEmail('Guest-123@GUEST.TASKWATCH.LOCAL')).toBe(true);
-    expect(isGuestEmail('user@example.com')).toBe(false);
-  });
-
-  it('建立三個含欄位與任務的範例看板', async () => {
+  it('建立三個含欄位與任務的預設看板', async () => {
     boardCreate.mockResolvedValue({ id: 42 });
 
-    await expect(service.seed(7)).resolves.toBe(42);
+    await expect(service.createForUser(7)).resolves.toBe(42);
     expect(boardCreate).toHaveBeenCalledTimes(3);
 
-    const sample = boardCreate.mock.calls[0][0].data;
+    const sample = getBoardData('範例看板');
     expect(sample.name).toBe('範例看板');
     expect(sample.ownerId).toBe(7);
     expect(sample.boardMembers.create).toEqual({ userId: 7, role: 'ADMIN' });
@@ -59,17 +70,14 @@ describe('GuestSeedService', () => {
       Date,
     );
 
-    const friedChicken = boardCreate.mock.calls[1][0].data;
+    const friedChicken = getBoardData('美式炸雞製作流程專案');
     expect(friedChicken.name).toBe('美式炸雞製作流程專案');
     expect(friedChicken.columns.create).toHaveLength(5);
     expect(
-      friedChicken.columns.create.map(
-        (column: { tasks: { create: unknown[] } }) =>
-          column.tasks.create.length,
-      ),
+      friedChicken.columns.create.map((column) => column.tasks.create.length),
     ).toEqual([2, 2, 2, 2, 2]);
 
-    const hotDog = boardCreate.mock.calls[2][0].data;
+    const hotDog = getBoardData('美式熱狗堡五天製作專案');
     expect(hotDog.name).toBe('美式熱狗堡五天製作專案');
     expect(hotDog.columns.create).toHaveLength(4);
     expect(
@@ -93,7 +101,7 @@ describe('GuestSeedService', () => {
       .spyOn((service as any).logger, 'error')
       .mockImplementation(() => undefined);
 
-    await expect(service.seed(7)).resolves.toBeNull();
+    await expect(service.createForUser(7)).resolves.toBeNull();
     expect(loggerSpy).toHaveBeenCalled();
   });
 });
