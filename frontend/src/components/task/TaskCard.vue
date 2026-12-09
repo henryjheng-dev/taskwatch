@@ -36,7 +36,7 @@ const PRIORITY_LABELS: Record<Task['priority'], string> = {
       {{ plainDescription }}
     </p>
     <div class="mt-auto flex items-center justify-between gap-2">
-      <p v-if="task.dueDate" class="text-[13px] font-light leading-relaxed text-slate-950 truncate">
+      <p v-if="task.dueDate" class="text-[13px] font-light leading-relaxed text-gray-950 truncate">
         {{
           new Date(task.dueDate).toLocaleDateString('zh-TW', {
             day: 'numeric',

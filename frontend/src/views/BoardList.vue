@@ -121,17 +121,14 @@ async function handleAiGenerate(prompt: string) {
         </div>
       </div>
 
-      <div v-if="loading" class="text-xs font-light leading-relaxed text-slate-500">Loading...</div>
+      <div v-if="loading" class="text-xs font-light leading-relaxed text-gray-500">Loading...</div>
 
       <div v-else-if="loadError" class="flex flex-col items-start gap-3">
-        <p class="text-xs font-light leading-relaxed text-slate-500">載入看板失敗，請稍後再試。</p>
+        <p class="text-xs font-light leading-relaxed text-gray-500">載入看板失敗，請稍後再試。</p>
         <BaseButton variant="secondary" size="sm" @click="loadBoards">重試</BaseButton>
       </div>
 
-      <div
-        v-else-if="boards.length === 0"
-        class="text-xs font-light leading-relaxed text-slate-500"
-      >
+      <div v-else-if="boards.length === 0" class="text-xs font-light leading-relaxed text-gray-500">
         目前沒有看板，請建立一個新的看板。
       </div>
 
@@ -183,7 +180,7 @@ async function handleAiGenerate(prompt: string) {
                 復原
               </button>
             </div>
-            <p class="mt-1 text-xs font-light leading-relaxed text-slate-500">
+            <p class="mt-1 text-xs font-light leading-relaxed text-gray-500">
               {{ board._count.columns }} columns · {{ board._count.boardMembers }} members
             </p>
           </div>

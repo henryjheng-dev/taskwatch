@@ -151,7 +151,7 @@ onUnmounted(() => {
           </button>
           <p
             v-if="recentBoards.length === 0"
-            class="px-4 py-3 text-xs font-light leading-relaxed text-slate-500 text-center"
+            class="px-4 py-3 text-xs font-light leading-relaxed text-gray-500 text-center"
           >
             尚無最近更新的看板
           </p>
@@ -188,7 +188,7 @@ onUnmounted(() => {
           <!-- Empty -->
           <p
             v-else
-            class="flex h-full items-center justify-center px-4 text-xs font-light leading-relaxed text-slate-500 text-center"
+            class="flex h-full items-center justify-center px-4 text-xs font-light leading-relaxed text-gray-500 text-center"
           >
             未找到對應的搜尋結果。
           </p>

@@ -189,7 +189,7 @@ async function confirmDelete() {
           <div v-if="description" class="text-sm leading-relaxed whitespace-pre-wrap">
             {{ description }}
           </div>
-          <span v-else class="text-sm font-light leading-relaxed text-slate-500">目前尚無內容</span>
+          <span v-else class="text-sm font-light leading-relaxed text-gray-500">目前尚無內容</span>
         </div>
         <textarea
           v-else
@@ -221,7 +221,7 @@ async function confirmDelete() {
       </div>
       <hr v-if="!editing" :class="dividerClass" />
 
-      <div v-if="task.createdAt" class="text-xs font-light leading-relaxed text-slate-500">
+      <div v-if="task.createdAt" class="text-xs font-light leading-relaxed text-gray-500">
         建立於
         {{
           new Date(task.createdAt).toLocaleDateString('zh-TW', {
