@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { X } from '@lucide/vue';
+import { Check, X } from '@lucide/vue';
 import { useToastStore } from '../../stores/toast';
 
 const toastStore = useToastStore();
 
 const typeStyles: Record<string, string> = {
-  success: 'bg-green-50 text-green-800 border-green-200',
-  error: 'bg-red-50 text-red-800 border-red-200',
-  warning: 'bg-yellow-50 text-yellow-800 border-yellow-200',
-  info: 'bg-blue-50 text-blue-800 border-blue-200',
+  success: 'border-green-600',
+  error: 'border-red-600',
+  warning: 'border-amber-600',
+  info: 'border-blue-600',
 };
 </script>
 
@@ -17,9 +17,19 @@ const typeStyles: Record<string, string> = {
     <div
       v-for="toast in toastStore.toasts"
       :key="toast.id"
-      class="flex items-center gap-2 rounded-lg border px-4 py-3 shadow-lg"
+      class="flex items-center gap-2 rounded-lg border bg-white px-4 py-3 text-gray-1000 shadow-lg"
       :class="typeStyles[toast.type]"
     >
+      <Check
+        v-if="toast.type === 'success'"
+        class="h-4 w-4 shrink-0 text-green-700"
+        :stroke-width="2.5"
+      />
+      <X
+        v-else-if="toast.type === 'error'"
+        class="h-4 w-4 shrink-0 text-red-700"
+        :stroke-width="2.5"
+      />
       <span class="text-xs font-light leading-relaxed">{{ toast.message }}</span>
       <button
         class="ml-2 text-current opacity-50 hover:opacity-100"
