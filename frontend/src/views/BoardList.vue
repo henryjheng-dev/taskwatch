@@ -150,7 +150,7 @@ async function handleAiGenerate(prompt: string) {
       </div>
 
       <!-- Archived Boards -->
-      <div v-if="boardStore.archivedBoards.length > 0" class="mt-10">
+      <div class="mt-10">
         <button
           class="flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900 transition-colors"
           @click="showArchived = !showArchived"
