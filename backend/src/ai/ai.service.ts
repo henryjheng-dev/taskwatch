@@ -178,7 +178,9 @@ export class AiService {
     } catch (error) {
       this.logger.error('AI 生成失敗', error);
       await this.redis.decrement(usageKey);
-      throw new BadRequestException('AI 生成失敗，請重新嘗試或修改描述');
+      throw new BadRequestException(
+        'AI 服務目前忙碌中（免費額度尖峰限制），請稍後再試。',
+      );
     }
   }
 
