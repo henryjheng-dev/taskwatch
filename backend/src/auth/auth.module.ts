@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { AuthService } from './auth.service';
+import { GuestSeedService } from './guest-seed.service';
 import { AuthController } from './auth.controller';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { PrismaModule } from '../prisma/prisma.module';
@@ -22,6 +23,7 @@ import { OAuth2Client } from 'google-auth-library';
   ],
   providers: [
     AuthService,
+    GuestSeedService,
     RefreshTokensRepository,
     JwtStrategy,
     {

@@ -9,6 +9,7 @@ import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcrypt';
 import ms, { type StringValue } from 'ms';
 import { PrismaService } from '../prisma/prisma.service';
+import { GuestSeedService, isGuestEmail } from './guest-seed.service';
 import { RefreshTokensRepository } from './refresh-tokens.repository';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -30,6 +31,7 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly googleClient: OAuth2Client,
+    private readonly guestSeedService: GuestSeedService,
   ) {}
 
   async register(dto: RegisterDto): Promise<LoginResponse> {
@@ -45,6 +47,11 @@ export class AuthService {
         select: { id: true, name: true, email: true },
       });
       const tokens = await this.generateTokens(user.id, user.email);
+
+      if (isGuestEmail(user.email)) {
+        await this.guestSeedService.seed(user.id);
+      }
+
       return { ...tokens, user };
     } catch (error) {
       if (
