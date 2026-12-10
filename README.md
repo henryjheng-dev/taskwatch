@@ -10,7 +10,7 @@ TaskWatch 是一個以看板為核心的專案管理系統，採用前後端分�
 
 https://github.com/user-attachments/assets/16bfd751-3574-499b-9911-d11b6ee384d7
 
-## AI 看版生成
+## AI 看板生成
 
   <img width="1920" height="1080" alt="AI功能" src="https://github.com/user-attachments/assets/5fc49b00-0f4f-4fb6-8326-021a3bed32b1" />
 
@@ -161,36 +161,11 @@ TaskWatch 的權限分成「角色權限矩陣」與「關係型規則」兩層�
   - 登入：10 次 / 15 分鐘
   - 註冊：10 次 / 1 小時
 - **安全標頭與 CORS**：Helmet、壓縮、明確設定 `CORS_ORIGIN` 並允許 credentials
-- **資源層級授權**：非成員查詢看板一律回傳 404，避免洩漏資源是否存在
+- **資源層級授權**：非成員查詢看板一律回傳 404，避免洩漏資訊
 
 ---
 
 ## API 設計
-
-- **Base URL**：`http://localhost:3000`
-- **Swagger**：`http://localhost:3000/api/docs`
-- **驗證方式**：`Authorization: Bearer <accessToken>`
-- **成功回應格式**：
-
-```json
-{
-  "success": true,
-  "data": {},
-  "statusCode": 200
-}
-```
-
-- **錯誤回應格式**：
-
-```json
-{
-  "success": false,
-  "code": "FORBIDDEN",
-  "message": "您沒有權限執行此操作",
-  "timestamp": "2026-11-08T00:00:00.000Z",
-  "path": "/boards/1"
-}
-```
 
 ### 會員驗證
 
@@ -219,13 +194,13 @@ TaskWatch 的權限分成「角色權限矩陣」與「關係型規則」兩層�
 
 ### 成員管理
 
-| 方法   | 端點                                   | 說明                               |
-| ------ | -------------------------------------- | ---------------------------------- |
-| GET    | `/boards/:id/members`                  | 取得成員列表                       |
-| GET    | `/boards/:id/members/search?q=keyword` | 搜尋可邀請的使用者（排除現有成員） |
-| POST   | `/boards/:id/members`                  | 邀請成員（ADMIN）                  |
-| PATCH  | `/boards/:id/members/:userId`          | 調整成員角色（ADMIN）              |
-| DELETE | `/boards/:id/members/:userId`          | 移除成員或離開看板                 |
+| 方法   | 端點                                   | 說明                                                  |
+| ------ | -------------------------------------- | ----------------------------------------------------- |
+| GET    | `/boards/:id/members`                  | 取得成員列表                                          |
+| GET    | `/boards/:id/members/search?q=keyword` | 搜尋可邀請的使用者（排除現有成員、訪客、google 登入） |
+| POST   | `/boards/:id/members`                  | 邀請成員（ADMIN）                                     |
+| PATCH  | `/boards/:id/members/:userId`          | 調整成員角色（ADMIN）                                 |
+| DELETE | `/boards/:id/members/:userId`          | 移除成員或離開看板                                    |
 
 ### 欄位管理
 
@@ -280,12 +255,6 @@ TaskWatch 的權限分成「角色權限矩陣」與「關係型規則」兩層�
 }
 ```
 
-- 最多 5 個欄位
-- 每個欄位最多 5 個任務
-- 使用 `responseMimeType: application/json`，不需要解析 Markdown code fence
-- 任務優先級限制為 `low` / `medium` / `high`
-- 截止日期格式為 `YYYY-MM-DD`
-
 ### 生成流程
 
 ```text
@@ -319,83 +288,6 @@ Prisma $transaction
 - TTL 為 24 小時
 - 額度由環境變數 `AI_DAILY_LIMIT` 控制
 - 生成或資料庫交易失敗時會退還該次額度，避免系統錯誤消耗使用者配額
-
----
-
-## 本機開發
-
-### 環境需求
-
-- Node.js 22+
-- pnpm 10+
-- Docker Desktop
-- Gemini API Key（後端環境變數必填）
-- Google OAuth Client ID（後端環境變數必填；使用 Google 登入時需填入正式 Client ID）
-
-### 安裝步驟
-
-```bash
-# 1. Clone 專案
-git clone <your-repository-url>
-cd taskwatch
-
-# 2. 安裝依賴
-pnpm install
-```
-
-### 啟動資料庫
-
-```bash
-docker compose up -d
-```
-
-這會啟動：
-
-- MySQL 8.4：`localhost:3307`
-- Redis 8.6：`localhost:6379`
-
-### 初始化資料庫
-
-```bash
-# 產生 Prisma Client
-pnpm --filter backend exec prisma generate
-
-# 套用 migrations
-pnpm --filter backend exec prisma migrate deploy
-```
-
-### 啟動開發伺服器
-
-```bash
-# 後端（http://localhost:3000）
-pnpm --filter backend start:dev
-
-# 前端（http://localhost:5173）
-pnpm --filter frontend dev
-```
-
-### Google OAuth 設定
-
-前端使用 Google Identity Services 取得 ID Token，不需要設定 redirect URI。
-
-在 Google Cloud Console 建立 OAuth 2.0 Client ID（Web application），並設定：
-
-- Authorized JavaScript origins：`http://localhost:5173`
-
-同一個 Client ID 需填入：
-
-- `backend/.env` 的 `GOOGLE_CLIENT_ID`
-- `frontend/.env` 的 `VITE_GOOGLE_CLIENT_ID`
-
----
-
-## 設計取捨
-
-- **REST 而非 GraphQL**：MVP 的資源關係明確，REST 搭配巢狀路由已足夠，也能降低前端與後端的實作複雜度。
-- **Redis 而非資料庫計數**：AI 每日額度屬於高頻讀寫的短期狀態，使用 Redis `INCR` + TTL 比寫入 MySQL 更合適。
-- **結構化輸出而非自由文字**：Gemini 直接回傳符合 schema 的 JSON，避免解析不穩定的 Markdown 或自然語言格式。
-- **靜態權限矩陣 + 關係型規則**：角色權限集中在 `ROLE_PERMISSIONS`，owner / 建立者 / 本人等例外則由 policy helper 處理，避免權限邏輯散落在各 service。
-- **非成員回傳 404**：查詢看板時，非成員一律回傳 404 而非 403，避免洩漏看板是否存在。
 
 ---
 
