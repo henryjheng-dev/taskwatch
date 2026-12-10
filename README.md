@@ -8,6 +8,10 @@ TaskWatch 是一個以看板為核心的專案管理系統，採用前後端分�
 
 https://github.com/user-attachments/assets/16bfd751-3574-499b-9911-d11b6ee384d7
 
+### AI 看版生成
+
+  <img width="1920" height="1080" alt="AI功能" src="https://github.com/user-attachments/assets/5fc49b00-0f4f-4fb6-8326-021a3bed32b1" />
+
 ---
 
 ## 功能特色
