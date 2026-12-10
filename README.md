@@ -6,6 +6,8 @@
 
 TaskWatch 是一個以看板為核心的專案管理系統，採用前後端分離架構。前端使用 Vue 3 + TypeScript 打造可拖曳的看板介面，後端以 NestJS + Prisma 提供 REST API，並整合 Gemini 自動生成看板結構。系統支援 MySQL、Redis、JWT / Google OAuth，以及 ADMIN / MEMBER / GUEST 三層看板權限。
 
+https://github.com/user-attachments/assets/16bfd751-3574-499b-9911-d11b6ee384d7
+
 ---
 
 ## 功能特色
@@ -19,11 +21,6 @@ TaskWatch 是一個以看板為核心的專案管理系統，採用前後端分�
 - **會員系統** — Email / 密碼註冊登入，以及 Google OAuth 第三方登入
 - **API 文件** — 以 Swagger 自動產生互動式 API 文件
 - **安全機制** — JWT + httpOnly Refresh Token、密碼雜湊、請求驗證、Redis 分散式限流
-
-
-
-https://github.com/user-attachments/assets/16bfd751-3574-499b-9911-d11b6ee384d7
-
 
 ---
 
