@@ -20,6 +20,11 @@ TaskWatch 是一個以看板為核心的專案管理系統，採用前後端分�
 - **API 文件** — 以 Swagger 自動產生互動式 API 文件
 - **安全機制** — JWT + httpOnly Refresh Token、密碼雜湊、請求驗證、Redis 分散式限流
 
+
+
+https://github.com/user-attachments/assets/16bfd751-3574-499b-9911-d11b6ee384d7
+
+
 ---
 
 ## 技術棧
