@@ -12,8 +12,10 @@ export function useSearch<T>(
 
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
   let abortController: AbortController | null = null;
+  let requestSeq = 0;
 
   function cancel() {
+    requestSeq += 1;
     // 取消防抖計時器
     if (debounceTimer) {
       clearTimeout(debounceTimer);
@@ -26,24 +28,38 @@ export function useSearch<T>(
     }
   }
 
-  async function execute(val: string) {
-    if (!val.trim()) return;
-    loading.value = true;
-    abortController = new AbortController();
+  async function execute(val: string, seq: number) {
+    if (seq !== requestSeq) return;
+
+    const controller = new AbortController();
+    abortController = controller;
     try {
-      const res = await fetchFn(val.trim(), abortController.signal);
+      const res = await fetchFn(val.trim(), controller.signal);
+      if (seq !== requestSeq) return;
       results.value = res;
     } catch (e: any) {
+      if (seq !== requestSeq) return;
       if (e?.name === 'AbortError' || e?.code === 'ERR_CANCELED') return;
       results.value = [];
     } finally {
-      loading.value = false;
+      if (seq === requestSeq) {
+        loading.value = false;
+        abortController = null;
+      }
     }
   }
 
   watch(query, (val) => {
-    if (debounceTimer) clearTimeout(debounceTimer);
-    if (abortController) abortController.abort();
+    // 每一次 query 變更，就產生一個新的版本號
+    const seq = ++requestSeq;
+    if (debounceTimer) {
+      clearTimeout(debounceTimer);
+      debounceTimer = null;
+    }
+    if (abortController) {
+      abortController.abort();
+      abortController = null;
+    }
 
     if (!val.trim()) {
       results.value = [];
@@ -51,7 +67,13 @@ export function useSearch<T>(
       return;
     }
 
-    debounceTimer = setTimeout(() => execute(val), debounceMs);
+    loading.value = true;
+    results.value = [];
+
+    debounceTimer = setTimeout(() => {
+      debounceTimer = null;
+      void execute(val, seq);
+    }, debounceMs);
   });
 
   function reset() {

@@ -94,7 +94,6 @@ function handleOpen() {
 
 function selectBoard(boardId: number, close: () => void) {
   close();
-  reset();
   router.push(`/boards/${boardId}`);
 }
 
@@ -104,7 +103,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <BaseDropdown @open="handleOpen">
+  <BaseDropdown @open="handleOpen" @close="reset">
     <template #trigger="{ toggle }">
       <button
         class="w-8 h-8 flex items-center justify-center rounded-sm text-gray-900 hover:bg-black/5 transition-colors focus:outline-none"
