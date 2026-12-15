@@ -354,7 +354,7 @@ function onColumnEscape(e: KeyboardEvent) {
             <input
               v-model="newColumnName"
               placeholder="+ 新增欄位"
-              class="w-full h-8 px-2 bg-transparent text-sm text-gray-900 rounded-sm border border-dashed border-black/20 placeholder:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-1000 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-200"
+              class="w-full h-8 px-2 bg-transparent text-sm text-gray-900 rounded-sm border border-dashed border-black/20 placeholder:text-gray-700 transition-colors hover:border-black/40 focus:outline-none focus:border-solid focus:border-gray-1000"
               @compositionstart="onColumnCompositionStart"
               @compositionend="onColumnCompositionEnd"
               @keydown.enter="onColumnEnter"
