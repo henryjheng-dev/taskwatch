@@ -141,7 +141,8 @@ export class BoardMembersService {
       where: { id: boardId },
       select: { ownerId: true },
     });
-    if (board?.ownerId === targetUserId) {
+    if (!board) throw new NotFoundException('看板不存在');
+    if (board.ownerId === targetUserId) {
       throw new ForbiddenException('看板擁有者的角色無法變更');
     }
 
@@ -152,9 +153,18 @@ export class BoardMembersService {
 
     const target = await this.prisma.boardMember.findUnique({
       where: { boardId_userId: { boardId, userId: targetUserId } },
-      select: { userId: true },
+      select: { userId: true, role: true },
     });
     if (!target) throw new NotFoundException('成員不存在');
+
+    // 只有看板擁有者可以變更其他 ADMIN 的角色
+    if (
+      board.ownerId !== requesterId &&
+      targetUserId !== requesterId &&
+      target.role === BoardRole.ADMIN
+    ) {
+      throw new ForbiddenException('只有看板擁有者可以變更其他管理員的角色');
+    }
 
     return this.prisma.boardMember.update({
       where: { boardId_userId: { boardId, userId: targetUserId } },
@@ -190,9 +200,18 @@ export class BoardMembersService {
 
     const target = await this.prisma.boardMember.findUnique({
       where: { boardId_userId: { boardId, userId: targetUserId } },
-      select: { userId: true },
+      select: { userId: true, role: true },
     });
     if (!target) throw new NotFoundException('成員不存在');
+
+    // 只有看板擁有者可以移除其他 ADMIN
+    if (
+      board.ownerId !== requesterId &&
+      targetUserId !== requesterId &&
+      target.role === BoardRole.ADMIN
+    ) {
+      throw new ForbiddenException('只有看板擁有者可以移除其他管理員');
+    }
 
     await this.prisma.boardMember.delete({
       where: { boardId_userId: { boardId, userId: targetUserId } },
