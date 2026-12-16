@@ -171,7 +171,7 @@ export class BoardsService {
   }
 
   /**
-   * 回傳使用者最近更新的 3 個看板。
+   * 回傳使用者最近建立的 3 個看板。
    */
   async findRecent(userId: number) {
     return this.prisma.board.findMany({
@@ -180,7 +180,7 @@ export class BoardsService {
         archivedAt: null,
       },
       take: 3,
-      orderBy: { updatedAt: 'desc' },
+      orderBy: { createdAt: 'desc' },
       select: { id: true, name: true, updatedAt: true },
     });
   }

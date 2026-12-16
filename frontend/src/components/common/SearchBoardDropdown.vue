@@ -27,7 +27,7 @@ const isSearching = computed(() => query.value.trim().length > 0);
 // 鍵盤導覽
 const selectedIndex = ref(-1);
 
-// 呈現搜尋結果或是最近開啟的 Boards
+// 呈現搜尋結果或是最近建立的 Boards
 const navigableItems = computed(() => {
   if (isSearching.value) return results.value;
   return recentBoards.value;
@@ -130,7 +130,7 @@ onUnmounted(() => {
 
         <!-- Recent Boards -->
         <div v-if="!isSearching" class="py-2 h-48 overflow-y-auto">
-          <p class="px-4 py-1 text-[13px] leading-relaxed text-gray-800">最近更新的看板</p>
+          <p class="px-4 py-1 text-[13px] leading-relaxed text-gray-800">最近建立的看板</p>
           <button
             v-for="(board, i) in recentBoards"
             :key="board.id"
@@ -152,7 +152,7 @@ onUnmounted(() => {
             v-if="recentBoards.length === 0"
             class="px-4 py-3 text-xs font-light leading-relaxed text-gray-500 text-center"
           >
-            尚無最近更新的看板
+            尚無最近建立的看板
           </p>
         </div>
 
