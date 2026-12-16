@@ -1,9 +1,14 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { BoardsService } from '../boards/boards.service';
 import { ColumnsService } from '../columns/columns.service';
 import { AuthorizationService } from '../common/authz/authorization.service';
 import { Permission } from '../common/authz/permission.enum';
+import { BoardRole } from '@/generated/prisma/client';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { MoveTaskDto } from './dto/move-task.dto';
@@ -76,6 +81,10 @@ export class TasksService {
     const boardId = task.column.boardId;
     const member = await this.authz.requireMember(boardId, userId);
     await this.boardsService.assertNotArchived(boardId);
+
+    if (member.role === BoardRole.GUEST) {
+      throw new ForbiddenException('訪客無法刪除任務');
+    }
 
     this.authz.requireCreatorOrAdmin(
       task,
