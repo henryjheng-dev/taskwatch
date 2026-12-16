@@ -106,10 +106,10 @@ onUnmounted(() => {
   <BaseDropdown @open="handleOpen" @close="reset">
     <template #trigger="{ toggle }">
       <button
-        class="w-8 h-8 flex items-center justify-center rounded-sm text-gray-900 hover:bg-black/5 transition-colors focus:outline-none"
+        class="w-8 h-8 flex items-center justify-center rounded-sm text-gray-900 hover:cursor-pointer focus:outline-none"
         @click.stop="toggle"
       >
-        <Search class="w-5 h-5" :stroke-width="1.5" />
+        <Search class="w-6 h-6" :stroke-width="1.5" />
       </button>
     </template>
     <template #dropdown="{ close }">
@@ -130,7 +130,7 @@ onUnmounted(() => {
 
         <!-- Recent Boards -->
         <div v-if="!isSearching" class="py-2 h-48 overflow-y-auto">
-          <p class="px-4 py-1 text-[13px] leading-relaxed text-gray-800">最近更新的面板</p>
+          <p class="px-4 py-1 text-[13px] leading-relaxed text-gray-800">最近更新的看板</p>
           <button
             v-for="(board, i) in recentBoards"
             :key="board.id"

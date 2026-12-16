@@ -79,8 +79,8 @@ function handleClose() {
         <label class="block text-base font-medium text-gray-1000">標題</label>
         <input
           :value="title"
-          class="block w-full h-10 px-3 bg-white text-gray-1000 text-sm rounded-sm border border-black/8 transition-all duration-150 placeholder:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-1000 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
-          :class="[error ? 'border-red-400 focus-visible:ring-red-700' : '']"
+          class="block w-full h-10 px-3 bg-white text-gray-1000 text-sm rounded-sm border transition-all duration-150 placeholder:text-gray-600 focus:outline-none"
+          :class="[error ? 'border-red-400 focus:border-red-700' : 'border-black/8 focus:border-gray-1000']"
           placeholder="需要完成什麼？"
           @input="title = ($event.target as HTMLInputElement).value"
         />
@@ -91,7 +91,7 @@ function handleClose() {
         <label class="block text-base font-medium text-gray-1000">任務描述</label>
         <textarea
           v-model="description"
-          class="block w-full min-h-48 px-3 py-2 bg-white text-gray-1000 text-sm rounded-sm border border-black/8 transition-all duration-150 placeholder:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-1000 focus-visible:ring-offset-2 focus-visible:ring-offset-white resize-vertical"
+          class="block w-full min-h-48 px-3 py-2 bg-white text-gray-1000 text-sm rounded-sm border border-black/8 transition-all duration-150 placeholder:text-gray-600 focus:outline-none focus:border-gray-1000 resize-vertical"
           placeholder="新增任務描述…"
         />
       </div>
@@ -101,7 +101,7 @@ function handleClose() {
           <label class="block text-base font-medium text-gray-1000">優先程度</label>
           <select
             v-model="priority"
-            class="block w-full h-10 px-3 bg-white text-gray-1000 text-sm rounded-sm border border-black/8 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-1000 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+            class="block w-full h-10 px-3 bg-white text-gray-1000 text-sm rounded-sm border border-black/8 transition-colors focus:outline-none focus:border-gray-1000"
           >
             <option value="LOW">低</option>
             <option value="MEDIUM">中</option>
@@ -114,7 +114,7 @@ function handleClose() {
           <input
             v-model="dueDate"
             type="date"
-            class="block w-full h-10 px-3 bg-white text-gray-1000 text-sm rounded-sm border border-black/8 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-1000 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+            class="block w-full h-10 px-3 bg-white text-gray-1000 text-sm rounded-sm border border-black/8 transition-colors focus:outline-none focus:border-gray-1000"
           />
         </div>
       </div>

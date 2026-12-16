@@ -23,7 +23,9 @@ const emit = defineEmits<{
 const labelClass = 'block text-base font-medium text-gray-1000';
 
 const inputBaseClass =
-  'block w-full h-10 px-3 bg-white text-gray-1000 text-sm rounded-sm border border-black/8 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-1000 focus-visible:ring-offset-2 focus-visible:ring-offset-white';
+  'block w-full h-10 px-3 bg-white text-gray-1000 text-sm rounded-sm border-2 border-black/8 transition-colors duration-150 focus:outline-none';
+
+const inputFocusClass = 'focus:border-gray-1000';
 
 const readonlyDisplayClass = 'w-full min-h-10 py-2 text-sm leading-relaxed text-gray-900';
 
@@ -173,7 +175,7 @@ async function confirmDelete() {
         <input
           v-else
           :value="title"
-          :class="[inputBaseClass, error ? 'border-red-400 focus-visible:ring-red-700' : '']"
+          :class="[inputBaseClass, error ? 'border-red-400 focus:border-red-700' : inputFocusClass]"
           @input="title = ($event.target as HTMLInputElement).value"
         />
         <p v-if="error" class="text-xs font-light leading-relaxed text-red-800">{{ error }}</p>
@@ -194,7 +196,7 @@ async function confirmDelete() {
         <textarea
           v-else
           v-model="description"
-          class="block w-full min-h-48 px-3 py-2 bg-white text-gray-1000 text-sm rounded-sm border border-black/8 transition-colors duration-150 placeholder:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-1000 focus-visible:ring-offset-2 focus-visible:ring-offset-white resize-vertical"
+          class="block w-full min-h-48 px-3 py-2 bg-white text-gray-1000 text-sm rounded-sm border-2 border-black/8 transition-colors duration-150 placeholder:text-gray-600 focus:outline-none focus:border-gray-1000 resize-vertical"
         />
       </div>
       <hr v-if="!editing" :class="dividerClass" />
@@ -205,7 +207,7 @@ async function confirmDelete() {
           <div v-if="!editing" :class="readonlyDisplayClass">
             {{ PRIORITY_LABELS[priority] }}
           </div>
-          <select v-else v-model="priority" :class="inputBaseClass">
+          <select v-else v-model="priority" :class="[inputBaseClass, inputFocusClass]">
             <option value="LOW">低</option>
             <option value="MEDIUM">中</option>
             <option value="HIGH">高</option>
@@ -216,7 +218,7 @@ async function confirmDelete() {
           <div v-if="!editing" :class="[readonlyDisplayClass, { 'text-gray-600': !dueDate }]">
             {{ dueDate || '尚未設定' }}
           </div>
-          <input v-else v-model="dueDate" type="date" :class="inputBaseClass" />
+          <input v-else v-model="dueDate" type="date" :class="[inputBaseClass, inputFocusClass]" />
         </div>
       </div>
       <hr v-if="!editing" :class="dividerClass" />
