@@ -90,19 +90,31 @@ export class BoardMembersService {
     const nameMatches = await this.prisma.user.findMany({
       where: { name: query },
       take: 2,
+      select: { id: true, email: true, authProvider: true },
     });
     if (nameMatches.length > 1) {
       throw new BadRequestException('找到多位同名使用者，請改用 Email 邀請');
     }
 
-    let targetUser: { id: number } | null = nameMatches[0] ?? null;
+    let targetUser: {
+      id: number;
+      email: string;
+      authProvider: AuthProvider;
+    } | null = nameMatches[0] ?? null;
     if (!targetUser) {
       targetUser = await this.prisma.user.findFirst({
         where: { email: query },
-        select: { id: true },
+        select: { id: true, email: true, authProvider: true },
       });
     }
     if (!targetUser) throw new NotFoundException('找不到此使用者');
+
+    if (
+      targetUser.email.endsWith(GUEST_EMAIL_SUFFIX) ||
+      targetUser.authProvider === AuthProvider.GOOGLE
+    ) {
+      throw new BadRequestException('訪客帳號與 Google 登入帳號無法加入看板');
+    }
 
     try {
       return await this.prisma.boardMember.create({
