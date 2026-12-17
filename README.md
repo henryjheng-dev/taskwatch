@@ -176,7 +176,9 @@ erDiagram
 
 ## API 設計
 
-Swagger UI 提供端點清單與部分 DTO schema，後端啟動後開啟 `/api/docs`。設計原則：
+API Docs：[TaskWatch API Docs](https://taskwatch-production.up.railway.app/api/docs)
+
+設計原則：
 
 - 除註冊、登入、Google 登入、Refresh Token 換發與健康檢查外，所有端點都需要 `Authorization: Bearer <accessToken>`
 - 有回傳 body 的成功回應統一包裝為 `{ success, data, statusCode }`（`204 No Content` 端點不回傳 body），錯誤回應為 `{ success, code, message, timestamp, path }`

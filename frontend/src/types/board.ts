@@ -81,12 +81,10 @@ export interface Column {
 
 export interface CreateColumnRequest {
   name: string;
-  position?: number;
 }
 
 export interface UpdateColumnRequest {
   name?: string;
-  position?: number;
 }
 
 export interface ReorderColumnsRequest {
@@ -112,7 +110,6 @@ export interface CreateTaskRequest {
   description?: string;
   priority?: Priority;
   dueDate?: string;
-  position?: number;
 }
 
 export interface UpdateTaskRequest {
@@ -120,7 +117,6 @@ export interface UpdateTaskRequest {
   description?: string | null;
   priority?: Priority;
   dueDate?: string | null;
-  position?: number;
 }
 
 export interface MoveTaskRequest {

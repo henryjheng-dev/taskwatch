@@ -27,15 +27,12 @@ export class ColumnsService {
     );
     await this.boardsService.assertNotArchived(boardId);
 
-    let position = dto.position;
-    if (position === undefined) {
-      const { _max } = await this.prisma.column.aggregate({
-        where: { boardId },
-        _max: { position: true },
-      });
-      // 用 max + 1 而非 count，避免刪除中間欄位後新 position 與現有值重複
-      position = (_max.position ?? -1) + 1;
-    }
+    const { _max } = await this.prisma.column.aggregate({
+      where: { boardId },
+      _max: { position: true },
+    });
+    // 用 max + 1 而非 count，避免刪除中間欄位後新 position 與現有值重複
+    const position = (_max.position ?? -1) + 1;
 
     return this.prisma.column.create({
       data: { boardId, name: dto.name, position },
@@ -58,7 +55,7 @@ export class ColumnsService {
 
     return this.prisma.column.update({
       where: { id: columnId },
-      data: dto,
+      data: { name: dto.name },
     });
   }
 
@@ -90,14 +87,29 @@ export class ColumnsService {
         }
       }
 
-      await Promise.all(
-        dto.columns.map(({ id, position }) =>
-          tx.column.update({
-            where: { id },
-            data: { position },
-          }),
-        ),
+      const orderedColumns = [...dto.columns].sort(
+        (a, b) => a.position - b.position,
       );
+      if (orderedColumns.some((column, index) => column.position !== index)) {
+        throw new BadRequestException(
+          '排序位置必須是從 0 開始的連續整數且不可重複',
+        );
+      }
+
+      // 兩階段更新：先寫負數暫存值，再寫最終的 0..n-1，
+      // 避免加上 unique 約束後交換欄位位置時中途撞號。
+      for (let i = 0; i < orderedColumns.length; i++) {
+        await tx.column.update({
+          where: { id: orderedColumns[i].id },
+          data: { position: -(i + 1) },
+        });
+      }
+      for (let i = 0; i < orderedColumns.length; i++) {
+        await tx.column.update({
+          where: { id: orderedColumns[i].id },
+          data: { position: i },
+        });
+      }
     });
   }
 

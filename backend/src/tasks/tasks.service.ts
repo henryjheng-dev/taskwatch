@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -33,15 +34,12 @@ export class TasksService {
     await this.boardsService.assertNotArchived(boardId);
     await this.columnsService.assertColumnBelongsToBoard(columnId, boardId);
 
-    let position = dto.position;
-    if (position === undefined) {
-      const { _max } = await this.prisma.task.aggregate({
-        where: { columnId },
-        _max: { position: true },
-      });
-      // 用 max + 1 而非 count，避免刪除中間任務後新 position 與現有值重複
-      position = (_max.position ?? -1) + 1;
-    }
+    const { _max } = await this.prisma.task.aggregate({
+      where: { columnId },
+      _max: { position: true },
+    });
+    // 用 max + 1 而非 count，避免刪除中間任務後新 position 與現有值重複
+    const position = (_max.position ?? -1) + 1;
 
     return this.prisma.task.create({
       data: {
@@ -65,7 +63,9 @@ export class TasksService {
     return this.prisma.task.update({
       where: { id: taskId },
       data: {
-        ...dto,
+        title: dto.title,
+        description: dto.description,
+        priority: dto.priority,
         dueDate:
           dto.dueDate !== undefined
             ? dto.dueDate === null
@@ -105,20 +105,81 @@ export class TasksService {
     await this.authz.requirePermission(userId, boardId, Permission.MOVE_TASK);
     await this.boardsService.assertNotArchived(boardId);
 
-    const targetColumnId = dto.targetColumnId ?? task.columnId;
+    const sourceColumnId = task.columnId;
+    const targetColumnId = dto.targetColumnId ?? sourceColumnId;
 
     // 若移動到不同欄位，確認目標欄位屬於同一看板。
     // 用 != null 而非 truthy，避免 targetColumnId = 0 被跳過驗證後直接寫入 DB。
-    if (dto.targetColumnId != null && dto.targetColumnId !== task.columnId) {
+    if (dto.targetColumnId != null && dto.targetColumnId !== sourceColumnId) {
       await this.columnsService.assertColumnBelongsToBoard(
         dto.targetColumnId,
         boardId,
       );
     }
 
-    return this.prisma.task.update({
-      where: { id: taskId },
-      data: { columnId: targetColumnId, position: dto.position },
+    return this.prisma.$transaction(async (tx) => {
+      const sourceTasks = await tx.task.findMany({
+        where: { columnId: sourceColumnId },
+        orderBy: [{ position: 'asc' }, { id: 'asc' }],
+      });
+      const targetTasks =
+        targetColumnId === sourceColumnId
+          ? sourceTasks
+          : await tx.task.findMany({
+              where: { columnId: targetColumnId },
+              orderBy: [{ position: 'asc' }, { id: 'asc' }],
+            });
+
+      const movedTask = sourceTasks.find((t) => t.id === taskId);
+      if (!movedTask) {
+        throw new NotFoundException('任務不存在');
+      }
+
+      const remainingSource = sourceTasks.filter((t) => t.id !== taskId);
+      const baseTarget =
+        targetColumnId === sourceColumnId
+          ? remainingSource
+          : targetTasks.filter((t) => t.id !== taskId);
+
+      if (dto.position < 0 || dto.position > baseTarget.length) {
+        throw new BadRequestException('position 超出欄位範圍');
+      }
+
+      const finalTarget = [
+        ...baseTarget.slice(0, dto.position),
+        movedTask,
+        ...baseTarget.slice(dto.position),
+      ];
+
+      const affectedColumns =
+        targetColumnId === sourceColumnId
+          ? [{ columnId: sourceColumnId, tasks: finalTarget }]
+          : [
+              { columnId: sourceColumnId, tasks: remainingSource },
+              { columnId: targetColumnId, tasks: finalTarget },
+            ];
+
+      // 第一階段：先寫負數暫存值，避免加上 unique 約束後交換位置時中途撞號
+      for (const { columnId, tasks } of affectedColumns) {
+        for (let i = 0; i < tasks.length; i++) {
+          await tx.task.update({
+            where: { id: tasks[i].id },
+            data: { columnId, position: -(i + 1) },
+          });
+        }
+      }
+
+      // 第二階段：寫入最終的連續位置 0..n-1
+      for (const { columnId, tasks } of affectedColumns) {
+        for (let i = 0; i < tasks.length; i++) {
+          await tx.task.update({
+            where: { id: tasks[i].id },
+            data: { columnId, position: i },
+          });
+        }
+      }
+
+      return tx.task.findUniqueOrThrow({ where: { id: taskId } });
     });
   }
 

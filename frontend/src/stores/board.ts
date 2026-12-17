@@ -96,6 +96,9 @@ export const useBoardStore = defineStore('board', () => {
       board.value.columns = columnIds
         .map((id) => map.get(id))
         .filter((c): c is Column => c !== undefined);
+      board.value.columns.forEach((col, index) => {
+        col.position = index;
+      });
     }
   }
 
@@ -137,6 +140,17 @@ export const useBoardStore = defineStore('board', () => {
     }
   }
 
+  function syncTaskPositions(columnIds: number[]) {
+    if (!board.value) return;
+    for (const columnId of new Set(columnIds)) {
+      const col = board.value.columns.find((c) => c.id === columnId);
+      col?.tasks.forEach((task, index) => {
+        task.columnId = columnId;
+        task.position = index;
+      });
+    }
+  }
+
   // --- Snapshot / Reset ---
   function takeSnapshot() {
     return JSON.parse(JSON.stringify(board.value));
@@ -166,6 +180,7 @@ export const useBoardStore = defineStore('board', () => {
     createTask,
     updateTask,
     deleteTask,
+    syncTaskPositions,
     createColumn,
     deleteColumn,
     reorderColumns,

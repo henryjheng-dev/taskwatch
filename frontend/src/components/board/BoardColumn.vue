@@ -55,12 +55,14 @@ async function onTaskSortEnd(evt: DraggableEvent<Task>) {
   if (!targetColumnId) return;
 
   const task = evt.data;
+  const sourceColumnId = task.columnId;
   const position = evt.newDraggableIndex;
   task.columnId = targetColumnId;
   task.position = position;
 
   try {
     await tasksApi.move(task.id, { targetColumnId, position });
+    boardStore.syncTaskPositions([sourceColumnId, targetColumnId]);
   } catch {
     boardStore.restoreSnapshot(snapshot);
     toast.error('移動卡片失敗');

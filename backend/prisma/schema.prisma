@@ -100,7 +100,7 @@ model Column {
 
   tasks Task[]
 
-  @@index([boardId])
+  @@unique([boardId, position])
   @@map("columns")
 }
 
@@ -119,7 +119,7 @@ model Task {
   creator User @relation(fields: [createdBy],references: [id])
   column Column @relation(fields: [columnId],references: [id],onDelete: Cascade)
 
-  @@index([columnId, position])
+  @@unique([columnId, position])
   @@index([createdBy])
   @@index([dueDate])
   @@map("tasks")
