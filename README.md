@@ -199,7 +199,14 @@ API Docs：[TaskWatch API Docs](https://taskwatch-production.up.railway.app/api/
 
 ## 測試
 
-後端單元測試使用 Jest + ts-jest，目前共 30 個測試，涵蓋 AI 日期正規化、額度計數與超額處理、失敗退款、transaction 寫入，以及註冊 / Google 首次登入觸發預設看板建立。這些測試以 mock 取代 Prisma、Redis 與 Gemini，不屬於真實資料庫或 Redis 的整合測試。
+後端使用 Jest + ts-jest 撰寫單元測試，目前共 74 個，重點覆蓋容易出錯的業務邏輯與邊界條件：
+
+- **AI 看板生成**：日期正規化與時區判斷、每日額度計數、超額回傳 429，以及 Gemini 或資料庫交易失敗時退還額度。
+- **驗證與授權**：註冊與 Google 首次登入觸發預設看板建立；角色權限矩陣、非成員回傳 404、權限不足回傳 403，以及 owner／建立者等關係型規則。
+- **Refresh Token**：正常輪替、10 秒寬限期內的重放、超過寬限期的重用偵測與全部 session 撤銷，以及資料庫僅保存 SHA-256 雜湊。
+- **任務拖曳排序**：同欄與跨欄移動、跳號或重複 position 的重新編號、兩階段更新避免 unique 約束撞號，以及權限、封存與位置範圍等錯誤路徑。
+
+測試以 mock 取代 Prisma、Redis、JWT 與 Gemini，任務排序測試另以記憶體假資料模擬 unique 約束；因此這些屬於單元測試，不包含真實資料庫或 Redis 的整合測試。
 
 ```bash
 pnpm --filter backend test
