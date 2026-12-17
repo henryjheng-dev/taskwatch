@@ -4,296 +4,200 @@
 
 # TaskWatch
 
-TaskWatch 是一個以看板為核心的專案管理系統，採用前後端分離架構。前端使用 Vue 3 + TypeScript 打造可拖曳的看板介面，後端以 NestJS + Prisma 提供 REST API，並整合 Gemini 自動生成看板結構。系統支援 MySQL、Redis、JWT / Google OAuth，以及 ADMIN / MEMBER / GUEST 三層看板權限。
+TaskWatch 是一個以看板為核心的專案管理系統，支援多人協作與三層權限控制。使用者只要輸入專案描述，系統就能透過 Gemini AI 自動生成看板、欄位與任務；也可以手動建立看板，透過拖曳管理任務進度。前端使用 Vue 3 + TypeScript，後端以 NestJS + Prisma 提供 REST API，採前後端分離架構。
+
+**Live Demo:** [https://taskwatch-chi.vercel.app](https://taskwatch-chi.vercel.app)（登入頁可選擇「以訪客身分快速體驗」，免註冊即可試用主要功能）
 
 ## 核心功能演示
 
 https://github.com/user-attachments/assets/16bfd751-3574-499b-9911-d11b6ee384d7
 
-## AI 看板生成
-
-  <img width="1920" height="1080" alt="AI功能" src="https://github.com/user-attachments/assets/5fc49b00-0f4f-4fb6-8326-021a3bed32b1" />
-
 ---
 
-## 功能特色
+## 核心功能
 
-- **看板管理** — 建立、重新命名、搜尋、最近更新、封存、復原與刪除看板
-- **成員協作** — 以名稱或 Email 邀請成員、指派角色、管理成員、離開看板
-- **欄位管理** — 建立、重新命名、拖曳排序、刪除欄位
-- **任務管理** — 建立、編輯、刪除任務，支援跨欄拖曳、優先級、截止日與描述
-- **權限控制** — ADMIN / MEMBER / GUEST 三種角色，前後端遵循同一套權限規則
-- **AI 看板生成** — 輸入專案描述，由 Gemini 自動生成欄位與任務，並提供每日用量查詢
-- **會員系統** — Email / 密碼註冊登入，以及 Google OAuth 第三方登入
-- **API 文件** — 以 Swagger 自動產生互動式 API 文件
-- **安全機制** — JWT + httpOnly Refresh Token、密碼雜湊、請求驗證、Redis 分散式限流
+- **AI 看板生成** — 輸入專案描述，由 Gemini 自動生成看板結構、欄位與任務
+- **看板管理** — 建立看板、重新命名、搜尋、最近建立看板、封存、復原與刪除看板
+- **成員協作** — 搜尋名稱或 Email，將既有的 Email 註冊使用者加入看板、指派角色、管理成員、離開看板；Google 登入帳號與訪客帳號目前無法被加入看板（避免測試 google 帳號的使用者給其他測試者看到）
+- **欄位與任務管理** — 欄位拖曳排序；任務支援跨欄拖曳、優先級、截止日與描述
+- **權限控制** — ADMIN / MEMBER / GUEST 三種看板角色，加上 owner 與任務建立者的關係型規則
+- **會員系統** — Email / 密碼註冊登入、Google ID Token 登入、免註冊訪客模式；新使用者在正常情況下會自動建立 3 個範例看板，立即體驗主要功能
 
 ---
 
 ## 技術棧
 
-### 前端
-
-| 技術               | 用途                   |
-| ------------------ | ---------------------- |
-| Vue 3              | 前端框架               |
-| TypeScript         | 型別安全               |
-| Vite               | 開發伺服器與打包工具   |
-| Tailwind CSS 4     | Utility-first 樣式     |
-| Pinia              | 全域狀態管理           |
-| Vue Router         | 路由與登入守衛         |
-| vue-draggable-plus | 看板欄位與任務拖曳排序 |
-| Axios              | API 請求與攔截器       |
-| Lucide Vue         | 圖示                   |
-
-### 後端
-
-| 技術                | 用途                       |
-| ------------------- | -------------------------- |
-| NestJS 11           | REST API 框架              |
-| Prisma 7            | ORM 與資料庫 migration     |
-| MySQL 8.4           | 主要資料庫                 |
-| Redis 8.6           | 限流儲存與 AI 每日額度計數 |
-| @google/genai       | Gemini AI 整合             |
-| Passport JWT        | Access Token 驗證          |
-| Google Auth Library | Google ID Token 驗證       |
-| bcrypt              | 密碼雜湊                   |
-| class-validator     | DTO 請求驗證               |
-| Swagger             | API 文件                   |
-| Helmet / Throttler  | 安全標頭與速率限制         |
-
-### 開發與基礎設施
-
-| 技術           | 用途                    |
-| -------------- | ----------------------- |
-| pnpm workspace | 前後端 monorepo 管理    |
-| Docker Compose | 本機啟動 MySQL 與 Redis |
-| Jest           | 後端單元測試            |
+| 層級             | 技術                                                                                          |
+| ---------------- | --------------------------------------------------------------------------------------------- |
+| Frontend         | Vue 3.5、TypeScript、Vite 8、Tailwind CSS 4、Pinia、Vue Router、vue-draggable-plus            |
+| Backend          | NestJS 11、Prisma 7、Passport JWT、Google Auth Library、class-validator、Swagger              |
+| Database / Cache | MySQL 8.4、Redis 8.6（本機 Docker Compose 版本；限流儲存與 AI 用量計數）                      |
+| AI               | Gemini（`gemini-3.5-flash-lite`，透過 `@google/genai` 整合）                                  |
+| Infrastructure   | Vercel（前端）、Railway（後端、MySQL、Redis）、pnpm workspace、Docker Compose（本機基礎設施） |
 
 ---
 
 ## 系統架構
 
-```text
-┌─────────────────────────────────────────────────────────┐
-│                         Browser                         │
-│   Vue 3 SPA（Vite / Pinia / Vue Router / Tailwind CSS） │
-└───────────────────────────┬─────────────────────────────┘
-                            │ REST API / JWT
-                            ▼
-┌─────────────────────────────────────────────────────────┐
-│                      NestJS Backend                     │
-│                                                         │
-│   Auth：JWT / Refresh Token / Google OAuth              │
-│   Boards / Columns / Tasks：CRUD + RBAC + 成員管理      │
-│   AI：Gemini 結構化輸出 + Redis 每日額度                │
-│   Common：ValidationPipe / Exception Filter / Throttler │
-└───────────────┬─────────────────────────────┬───────────┘
-                │                             │
-                ▼                             ▼
-        ┌───────────────┐             ┌───────────────┐
-        │  MySQL 8.4    │             │   Redis 8.6   │
-        │  Prisma ORM   │             │ 限流 + AI 額度 │
-        └───────────────┘             └───────────────┘
-```
+![System Architecture](./docs/system_architecture.png)
 
-### Monorepo 結構
+## 部署架構
 
-```text
-taskwatch/
-├── frontend/              # Vue 3 SPA
-│   └── src/
-│       ├── api/           # Axios API 封裝
-│       ├── components/    # 看板、任務、共用元件
-│       ├── composables/   # useSearch、useAiGenerate
-│       ├── router/        # 路由與登入守衛
-│       ├── stores/        # Pinia stores
-│       └── views/         # 登入、註冊、看板列表、看板詳情
-├── backend/               # NestJS REST API
-│   ├── prisma/            # schema 與 migrations
-│   └── src/
-│       ├── auth/          # 註冊、登入、Refresh Token、Google OAuth
-│       ├── boards/        # 看板與成員管理
-│       ├── columns/       # 欄位管理
-│       ├── tasks/         # 任務管理
-│       ├── ai/            # Gemini 看板生成
-│       ├── common/        # 權限、Filter、Interceptor、Guard
-│       └── redis/         # Redis 封裝
-├── docker-compose.yml     # MySQL + Redis
-└── pnpm-workspace.yaml
-```
+![Deployment Architecture](./docs/deployment_architecture.png)
+
+- 前端 SPA 部署於 Vercel，後端、MySQL、Redis 部署於 Railway
+- 本機開發時 MySQL 與 Redis 改由 Docker Compose 啟動，前後端在本機執行（Docker Compose 不含 app 本身）
 
 ---
 
 ## 權限模型
 
-TaskWatch 的權限分成「角色權限矩陣」與「關係型規則」兩層：
+TaskWatch 的權限分成兩層：
 
-- **角色權限矩陣**：依 ADMIN / MEMBER / GUEST 決定可執行的動作
-- **關係型規則**：與角色無關，例如只有 owner 能刪除看板、只有任務建立者或 ADMIN 能刪除任務
+- **角色權限矩陣（RBAC）** — 後端依照 ADMIN / MEMBER / GUEST 決定可執行的動作，檢查每個 API 是否可執行。
+- **關係型規則** — 不只看角色權限，也看使用者與看板、任務之間的關係。例如刪除看板僅限 owner（判斷是看板擁有者的關係，不只是 ADMIN 角色）；刪除任務除了 ADMIN，MEMBER 建立者本人也可以執行，但 GUEST 不可以。
 
-| 動作                           |    ADMIN    |   MEMBER    |    GUEST    |
-| ------------------------------ | :---------: | :---------: | :---------: |
-| 查看看板與成員                 |     ✅      |     ✅      |     ✅      |
-| 建立欄位                       |     ✅      |     ✅      |     ❌      |
-| 重新命名 / 刪除 / 排序欄位     |     ✅      |     ❌      |     ❌      |
-| 建立 / 編輯 / 移動任務         |     ✅      |     ✅      |     ❌      |
-| 刪除任務                       |     ✅      |  僅建立者   |     ❌      |
-| 編輯看板名稱                   |     ✅      |     ❌      |     ❌      |
-| 封存 / 復原看板                |     ✅      |     ❌      |     ❌      |
-| 邀請成員 / 調整角色 / 移除成員 |     ✅      |     ❌      |     ❌      |
-| 刪除看板                       |  僅 owner   |     ❌      |     ❌      |
-| 離開看板                       | 非 owner 可 | 非 owner 可 | 非 owner 可 |
+| 動作                              |     ADMIN     |    MEMBER     |     GUEST     |
+| --------------------------------- | :-----------: | :-----------: | :-----------: |
+| 查看看板與成員                    |      ✅       |      ✅       |      ✅       |
+| 建立欄位                          |      ✅       |      ✅       |      ❌       |
+| 重新命名 / 刪除 / 排序欄位        |      ✅       |      ❌       |      ❌       |
+| 建立 / 編輯 / 移動任務            |      ✅       |      ✅       |      ❌       |
+| 刪除任務                          |      ✅       |   僅建立者    |      ❌       |
+| 編輯看板名稱、封存 / 復原         |      ✅       |      ❌       |      ❌       |
+| 搜尋 / 邀請 / 調整角色 / 移除成員 |      ✅       |      ❌       |      ❌       |
+| 刪除看板                          |   僅 owner    |      ❌       |      ❌       |
+| 離開看板                          | 非 owner 可以 | 非 owner 可以 | 非 owner 可以 |
 
-> 看板擁有者建立時會一併建立為 ADMIN，因此 owner 也具備 ADMIN 權限。
+邊界與安全規則：
+
+- 看板層級授權：同一位使用者在不同看板能有不同角色；後端依照角色權限及關係型規則，檢查其操作權限，並驗證該欄位與移動任務是否屬於該看板，避免跨看板存取資源
+- 封存唯讀：看板封存後進入唯讀狀態，僅允許瀏覽、ADMIN 復原與 owner 刪除；欄位、任務及成員等寫入操作（包括離開看板與移除成員）都會被擋下，避免封存期間資料或成員關係改變，確保復原後回到封存當下的狀態
+- owner 與 ADMIN：建立看板時，owner 同時被加為 ADMIN；owner 的 ADMIN 角色不可變更、不可被移除，避免該看板失去管理員；非 owner 的 ADMIN 不能調整或移除其他 ADMIN，只有 owner 可以，避免管理員之間互相奪權
+- 資料保護：非成員以看板 ID 直接存取時一律回傳 404，避免確認看板是否存在；成員權限不足則回傳 403，明確表示是權限問題
 
 ---
 
-## 安全性設計
+## AI 看板生成
 
-- **Access Token + Refresh Token**：Access Token 短效期且只存在前端記憶體，不寫入 localStorage；Refresh Token 存放於 httpOnly Cookie
-- **Refresh Token 雜湊儲存**：資料庫只保存 SHA-256 雜湊，不保存原始 token
-- **Token Rotation + Reuse Detection**：每次刷新都會撤銷舊 token；偵測到已撤銷 token 被重複使用時，撤銷該使用者所有 session
-- **密碼雜湊**：使用 bcrypt（12 rounds）
-- **請求驗證**：全域 `ValidationPipe` 啟用 `whitelist` 與 `forbidNonWhitelisted`，拒絕未知欄位
-- **速率限制**：以 Redis 作為 Throttler storage，支援多實例部署
-  - 全域預設：100 次 / 60 秒
-  - 登入：10 次 / 15 分鐘
-  - 註冊：10 次 / 1 小時
-- **安全標頭與 CORS**：Helmet、壓縮、明確設定 `CORS_ORIGIN` 並允許 credentials
-- **資源層級授權**：非成員查詢看板一律回傳 404，避免洩漏資訊
+<img width="960" alt="AI 看板生成" src="https://github.com/user-attachments/assets/5fc49b00-0f4f-4fb6-8326-021a3bed32b1" />
+
+`POST /ai/generate` 將使用者輸入的專案描述交給 Gemini，透過 `responseSchema` 要求模型輸出結構化 JSON（看板名稱、欄位、任務含優先級與截止日），讓結果能依照自定義結構解析並寫入資料庫。
+
+生成流程：
+
+1. Redis 先以 `INCR` 計數；超過額度時以 `DECR` 退還該次計數，並回傳 429
+2. Gemini structured output 生成看板結構
+3. 解析結果並正規化日期：有提供日期且為過去或非法日期時調整為今天（以 Asia/Taipei 判斷）；未提供日期時保留 `null`
+4. 以 Prisma transaction 一次寫入 Board、owner 的 ADMIN 成員關係、Columns 與 Tasks，任何一步失敗就全部 Rollback，避免留下不完整的看板
+
+額度控制：
+
+- 以 Redis `INCR` + `EXPIRE` 實作 fixed window（固定視窗） 計數器，從第一次計數時開始記算 24 小時，每輪使用上限 5 次
+- 生成或資料庫交易失敗時會退還該次額度，避免系統異常而消耗使用者配額
+- `GET /ai/usage` 回傳已用次數、剩餘額度、使用上限與距離重置的秒數
+
+---
+
+## 驗證與安全性
+
+支援三種登入方式：Email / 密碼、Google ID Token、訪客模式。
+
+- **Access Token + Refresh Token** — Access Token 效期由 `JWT_EXPIRES_IN` 控制（設定為 15 分鐘），只存在前端記憶體，不寫入 localStorage；Refresh Token 為不透明隨機字串，存放於 httpOnly Cookie；正式環境因前後端跨站部署，設定為 SameSite=None; Secure
+- **Token Rotation + Reuse Detection** — 每次刷新都會作廢舊 Refresh Token 並發放新的；若已作廢的 token 在 10 秒寬限期（避免多分頁競態被誤判為遭竊）後再次出現，視為可能遭竊，會刪除該使用者所有 Refresh Token 並要求重新登入。
+- **Refresh Token 雜湊儲存** — 資料庫只保存 SHA-256 雜湊，不保存原始 token
+- **密碼雜湊** — 使用 bcrypt；DTO 限制密碼長度為 8–72 字元
+- **請求驗證** — 全域 `ValidationPipe` 啟用 `whitelist` 與 `forbidNonWhitelisted`，拒絕 DTO 未定義的欄位；環境變數以 Joi schema 於啟動時驗證
+- **速率限制** — 使用 Redis 作為 Throttler storage，支援後端多實例擴展（如果未來流量變大有多個後端實例）；登入 10 次 / 15 分鐘、註冊 10 次 / 1 小時、全域預設 100 次 / 60 秒
+- **安全標頭與 CORS** — 使用 Helmet 設定 HTTP 安全標頭；CORS 僅允許 CORS_ORIGIN 指定的前端來源，並允許其攜帶 Cookie 呼叫 API
+
+---
+
+## 資料庫設計 (ERD)
+
+以下為簡化 ERD，省略建立／更新時間等欄位：
+
+```mermaid
+erDiagram
+  User ||--o{ Board : "owns"
+  User ||--o{ BoardMember : "joins"
+  User ||--o{ Task : "creates"
+  User ||--o{ RefreshToken : "has"
+  Board ||--o{ BoardMember : "has"
+  Board ||--o{ Column : "has"
+  Column ||--o{ Task : "has"
+
+  User {
+    Int id PK
+    String name
+    String email UK
+    AuthProvider authProvider "EMAIL / GOOGLE"
+    String passwordHash "nullable"
+    String googleId UK "nullable"
+  }
+  Board {
+    Int id PK
+    Int ownerId FK
+    String name
+    DateTime archivedAt "nullable"
+  }
+  BoardMember {
+    Int id PK
+    Int boardId FK
+    Int userId FK
+    BoardRole role "ADMIN / MEMBER / GUEST"
+  }
+  Column {
+    Int id PK
+    Int boardId FK
+    String name
+    Int position
+  }
+  Task {
+    Int id PK
+    Int columnId FK
+    String title
+    String description "nullable"
+    Priority priority "LOW / MEDIUM / HIGH"
+    Date dueDate "nullable"
+    Int position
+    Int createdBy FK
+  }
+  RefreshToken {
+    Int id PK
+    Int userId FK
+    String tokenHash UK "SHA-256 hex"
+    DateTime expiresAt
+    DateTime revokedAt "nullable"
+  }
+```
 
 ---
 
 ## API 設計
 
-### 會員驗證
+Swagger UI 提供端點清單與部分 DTO schema，後端啟動後開啟 `/api/docs`。設計原則：
 
-| 方法 | 端點             | 說明                                     |
-| ---- | ---------------- | ---------------------------------------- |
-| POST | `/auth/register` | Email / 密碼註冊                         |
-| POST | `/auth/login`    | Email / 密碼登入                         |
-| POST | `/auth/google`   | Google OAuth 登入                        |
-| POST | `/auth/refresh`  | 以 httpOnly Cookie 換發新的 Access Token |
-| POST | `/auth/logout`   | 撤銷 Refresh Token 並清除 Cookie         |
+- 除註冊、登入、Google 登入、Refresh Token 換發與健康檢查外，所有端點都需要 `Authorization: Bearer <accessToken>`
+- 有回傳 body 的成功回應統一包裝為 `{ success, data, statusCode }`（`204 No Content` 端點不回傳 body），錯誤回應為 `{ success, code, message, timestamp, path }`
+- 資源層級授權：非成員回傳 404、權限不足回傳 403
 
-### 看板管理
+代表性端點：
 
-| 方法   | 端點                       | 說明                         |
-| ------ | -------------------------- | ---------------------------- |
-| GET    | `/boards`                  | 取得目前使用者的看板列表     |
-| POST   | `/boards`                  | 建立看板                     |
-| GET    | `/boards/archived`         | 取得已封存看板               |
-| GET    | `/boards/recent`           | 取得最近更新的 3 個看板      |
-| GET    | `/boards/search?q=keyword` | 搜尋看板                     |
-| GET    | `/boards/:id`              | 取得看板詳情（含欄位與任務） |
-| PATCH  | `/boards/:id`              | 更新看板名稱（ADMIN）        |
-| DELETE | `/boards/:id`              | 刪除看板（owner）            |
-| PATCH  | `/boards/:id/archive`      | 封存看板（ADMIN）            |
-| PATCH  | `/boards/:id/restore`      | 復原看板（ADMIN）            |
-
-### 成員管理
-
-| 方法   | 端點                                   | 說明                                                  |
-| ------ | -------------------------------------- | ----------------------------------------------------- |
-| GET    | `/boards/:id/members`                  | 取得成員列表                                          |
-| GET    | `/boards/:id/members/search?q=keyword` | 搜尋可邀請的使用者（排除現有成員、訪客、google 登入） |
-| POST   | `/boards/:id/members`                  | 邀請成員（ADMIN）                                     |
-| PATCH  | `/boards/:id/members/:userId`          | 調整成員角色（ADMIN）                                 |
-| DELETE | `/boards/:id/members/:userId`          | 移除成員或離開看板                                    |
-
-### 欄位管理
-
-| 方法   | 端點                               | 說明                      |
-| ------ | ---------------------------------- | ------------------------- |
-| POST   | `/boards/:boardId/columns`         | 建立欄位                  |
-| PATCH  | `/boards/:boardId/columns/reorder` | 批次更新欄位排序（ADMIN） |
-| PATCH  | `/boards/:boardId/columns/:id`     | 更新欄位名稱（ADMIN）     |
-| DELETE | `/boards/:boardId/columns/:id`     | 刪除欄位（ADMIN）         |
-
-### 任務管理
-
-| 方法   | 端點                                       | 說明                           |
-| ------ | ------------------------------------------ | ------------------------------ |
-| POST   | `/boards/:boardId/columns/:columnId/tasks` | 建立任務                       |
-| PATCH  | `/tasks/:id`                               | 更新任務內容                   |
-| DELETE | `/tasks/:id`                               | 刪除任務（ADMIN 或建立者）     |
-| PATCH  | `/tasks/:id/move`                          | 拖曳移動任務（跨欄或同欄排序） |
-
-### AI 功能
-
-| 方法 | 端點           | 說明                           |
-| ---- | -------------- | ------------------------------ |
-| POST | `/ai/generate` | 依 prompt 生成看板、欄位與任務 |
-| GET  | `/ai/usage`    | 查詢今日 AI 使用次數與剩餘額度 |
-
-### 其他
-
-| 方法 | 端點      | 說明     |
-| ---- | --------- | -------- |
-| GET  | `/health` | 健康檢查 |
-
----
-
-## AI 技術亮點
-
-### 結構化輸出
-
-`POST /ai/generate` 會將使用者輸入的專案描述交給 Gemini，並透過 `responseSchema` 強制模型輸出符合以下結構的 JSON：
-
-```text
-{
-  boardName: string,
-  columns: [
-    {
-      name: string,
-      tasks: [
-        { title, description?, priority, dueDate? }
-      ]
-    }
-  ]
-}
-```
-
-### 生成流程
-
-```text
-使用者輸入 prompt
-        │
-        ▼
-POST /ai/generate
-        │
-        ├── Redis INCR 檢查每日額度（原子操作）
-        │
-        ▼
-Gemini structured output
-        │
-        ▼
-JSON.parse
-        │
-        ▼
-Prisma $transaction
-  ├── 建立 Board
-  ├── 建立 Columns
-  └── 建立 Tasks
-        │
-        ├── 成功 → 回傳完整看板
-        └── 失敗 → Redis DECR 退還額度
-```
-
-### 額度控制
-
-- 使用 Redis `INCR` + `EXPIRE` 實作每日計數器
-- Key 格式：`ai_usage:{userId}`
-- TTL 為 24 小時
-- 額度由環境變數 `AI_DAILY_LIMIT` 控制
-- 生成或資料庫交易失敗時會退還該次額度，避免系統錯誤消耗使用者配額
+| Method | Endpoint              | 說明                                                   |
+| ------ | --------------------- | ------------------------------------------------------ |
+| POST   | `/auth/refresh`       | 以 httpOnly Cookie 換發 Access Token（Token Rotation） |
+| GET    | `/boards/:id`         | 取得看板詳情（含欄位、任務與成員）                     |
+| POST   | `/boards/:id/members` | 將既有 Email 使用者加入看板並指定角色（ADMIN）         |
+| PATCH  | `/tasks/:id/move`     | 拖曳移動任務（跨欄或同欄排序）                         |
+| POST   | `/ai/generate`        | 依 prompt 生成看板、欄位與任務                         |
+| GET    | `/ai/usage`           | 查詢 AI 用量、剩餘額度與重置秒數                       |
 
 ---
 
 ## 測試
 
-目前僅涵蓋 health endpoint 的基本單元測試，完整單元測試與 E2E 測試待補。
+後端單元測試使用 Jest + ts-jest，目前共 30 個測試，涵蓋 AI 日期正規化、額度計數與超額處理、失敗退款、transaction 寫入，以及註冊 / Google 首次登入觸發預設看板建立。這些測試以 mock 取代 Prisma、Redis 與 Gemini，不屬於真實資料庫或 Redis 的整合測試。
 
 ```bash
 pnpm --filter backend test
@@ -301,6 +205,33 @@ pnpm --filter backend test
 
 ---
 
-## 授權
+## 本地啟動
 
-本專案為個人作品集與學習用途。
+環境需求：Node.js 22+（建議）、pnpm 10.28.1（建議透過 Corepack 啟用）、Docker
+
+```bash
+git clone https://github.com/henryjheng-dev/taskwatch.git
+cd taskwatch
+pnpm install
+
+# 設定環境變數（三份 .env，複製後需依各自的 .env.example 填寫，
+# 並確認 DB 帳號、密碼、名稱與 DATABASE_URL 互相一致）
+cp .env.example .env
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+
+# 啟動 MySQL + Redis 並等待服務就緒，再執行 migration
+docker compose up -d --wait
+pnpm --filter backend exec prisma generate
+pnpm --filter backend exec prisma migrate dev
+
+# 啟動後端（http://localhost:3000，Swagger 在 /api/docs）
+pnpm --filter backend start:dev
+
+# 另開終端機啟動前端（http://localhost:5173）
+pnpm --filter frontend dev
+```
+
+不需要 seed：註冊、Google 首次登入或訪客模式在正常情況下都會自動建立 3 個預設看板。
+
+---
