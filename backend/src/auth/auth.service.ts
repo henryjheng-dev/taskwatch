@@ -108,17 +108,18 @@ export class AuthService {
       throw new UnauthorizedException('Refresh Token 無效或已過期');
     }
 
-    const withinGrace =
-      existing.revokedAt !== null &&
-      Date.now() - existing.revokedAt.getTime() <= REFRESH_ROTATION_GRACE_MS;
+    const revokedAt = existing.revokedAt;
+    if (revokedAt !== null) {
+      // 3. 寬限期內：分頁競態或重試，直接再發一組
+      if (Date.now() - revokedAt.getTime() <= REFRESH_ROTATION_GRACE_MS) {
+        return this.buildLoginResponse(existing.userId);
+      }
 
-    // 3. 寬限期內：分頁競態或重試，直接再發一組
-    if (withinGrace) {
-      return this.buildLoginResponse(existing.userId);
+      // 4. 已撤銷且超過寬限期：視為 token 重複使用，刪除該使用者所有 session
+      await this.refreshTokensRepo.deleteAllForUser(existing.userId);
     }
 
-    // 4. 超過寬限期：視為 token 重複使用，刪除該使用者所有 session
-    await this.refreshTokensRepo.deleteAllForUser(existing.userId);
+    // 未撤銷卻無法輪替屬於異常防禦狀態，只拒絕、不刪除其他 session
     throw new UnauthorizedException('Refresh Token 無效或已過期');
   }
 
