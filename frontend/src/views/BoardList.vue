@@ -65,14 +65,12 @@ async function loadBoards() {
   }
 }
 
-onMounted(async () => {
-  await loadBoards();
-  try {
-    await boardStore.fetchArchivedBoards();
-  } catch {
+onMounted(() => {
+  void loadBoards();
+  void boardStore.fetchArchivedBoards().catch(() => {
     toast.error('載入封存看板失敗');
-  }
-  fetchUsage();
+  });
+  void fetchUsage();
 });
 
 async function handleRestoreBoard() {
