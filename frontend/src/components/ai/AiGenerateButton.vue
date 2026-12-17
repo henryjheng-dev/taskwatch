@@ -16,8 +16,6 @@ defineEmits<{
   >
     <Plus class="w-4 h-4 shrink-0" :stroke-width="1.5" />
     <span>AI 生成</span>
-    <span v-if="remaining !== undefined" class="text-xs leading-relaxed text-gray-700"
-      >({{ remaining }})</span
-    >
+    <span class="text-xs leading-relaxed text-gray-800"> ({{ remaining ?? '…' }}) </span>
   </button>
 </template>
